@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A clean npm audit can be weeks behind | QA Skills</title>
+<meta name="description" content="We compared 377 serious npm advisories with the date GitHub's database listed them. The median delay was 22 days, and one of the late ones was already being exploited.">
+<meta name="theme-color" content="#fafaf9">
+<link rel="canonical" href="https://qa-skills.com/blog/advisory-delay/">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%236366f1'/><text x='50' y='68' text-anchor='middle' fill='white' font-size='52' font-family='system-ui' font-weight='700'>Q</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="home" href="/">QA Skills</a><a href="/blog/">Blog</a></div></header>
+<main class="wrap">
+<article>
+<p class="meta">24 December 2026</p>
+<h1>A clean npm audit can be weeks behind</h1>
+<p class="lead">On 9 November, Vite shipped a fix for a critical bug. GitHub's advisory database, which <code>npm audit</code> relies on, listed it on 16 December. By then it had been on the US government's list of exploited bugs for five days.</p>
+
+<p>The bug only matters if your Vite dev server is open to the network, so plenty of projects were never at risk. What bothered us was the silence. If you had run <code>npm audit</code> in early December to find out, it would most likely have told you nothing was wrong.</p>
+
+<p>We wanted to know whether Vite was unlucky. It wasn't.</p>
+
+<h2>What we measured</h2>
+
+<p>We took every high or critical npm advisory that GitHub's reviewed database listed between 1 October and 23 December 2026. For the 377 that link to an advisory published by the project itself, we compared the two dates.</p>
+
+<div class="table"><table>
+<thead><tr><th>Delay</th><th class="num">All (377)</th><th class="num">Popular (220)</th></tr></thead>
+<tbody>
+<tr><td>Median</td><td class="num">22 days</td><td class="num">18 days</td></tr>
+<tr><td>Within a day</td><td class="num">2</td><td class="num">0</td></tr>
+<tr><td>More than a week</td><td class="num">314</td><td class="num">168</td></tr>
+<tr><td>More than 30 days</td><td class="num">145</td><td class="num">59</td></tr>
+</tbody></table></div>
+
+<p>"Popular" means at least a million downloads a week. We expected those to be quick, and they were only a little quicker. Some you probably have installed:</p>
+
+<div class="table"><table>
+<thead><tr><th>Package</th><th>Project</th><th>GitHub</th><th class="num">Days</th></tr></thead>
+<tbody>
+<tr><td><a href="https://github.com/advisories/GHSA-cf2h-pxjq-68xw"><code>minimatch</code></a></td><td>10 Nov</td><td>1 Dec</td><td class="num">21</td></tr>
+<tr><td><a href="https://github.com/advisories/GHSA-37g9-w4hg-h9qr"><code>ws</code></a></td><td>12 Nov</td><td>1 Dec</td><td class="num">19</td></tr>
+<tr><td><a href="https://github.com/advisories/GHSA-jg5c-8mvg-5wph"><code>pnpm</code></a></td><td>20 Nov</td><td>22 Dec</td><td class="num">32</td></tr>
+<tr><td><a href="https://github.com/advisories/GHSA-p4f5-76q4-ffq7"><code>vite</code></a></td><td>10 Nov</td><td>16 Dec</td><td class="num">37</td></tr>
+<tr><td><a href="https://github.com/advisories/GHSA-6746-99mh-37fc"><code>axios</code></a></td><td>28 Nov</td><td>22 Dec</td><td class="num">24</td></tr>
+<tr><td><a href="https://github.com/advisories/GHSA-27r3-jxmh-p828"><code>body-parser</code></a></td><td>22 Oct</td><td>23 Oct</td><td class="num">1</td></tr>
+</tbody></table></div>
+
+<p>We don't know why it takes this long. GitHub reviews these entries before listing them, and there are a lot of them.</p>
+
+<h2>PHP has a different gap</h2>
+
+<p>Composer users are better off. <code>composer audit</code> reads Packagist, which also collects advisories straight from the projects. When we looked, all 22 Laravel advisories from early December were there. We couldn't work out from its data when each one arrived, so we have no delay figure for it.</p>
+
+<p>But PHP itself is not a Composer package. The PHP release of 17 December fixed five critical bugs, and <code>composer audit</code> has nothing to say about the PHP you run. The official Docker image compiles PHP from source, so there is no system package for a scanner to look up either.</p>
+
+<p>PHP and Node both publish a feed that marks security releases, so you can compare your version with that.</p>
+
+<h2>What to do when a bug is in the news</h2>
+
+<p>Go to the project's own advisory first. For anything on GitHub that is one command:</p>
+
+<pre><code>gh api repos/vitejs/vite/security-advisories \
+  --jq '.[] | [.published_at, .severity, .cve_id, .summary] | @tsv'</code></pre>
+
+<p>Then answer three questions from it. Which versions are affected? Which one are you really running, in every place it is deployed? And does the condition apply to you, like the open dev server here? If you couldn't check one of them, the answer is "unknown", and that ticket stays open.</p>
+
+<p>After the update, look at the running version again and run your own tests. You don't need anybody's exploit code for any of this.</p>
+
+<p>We wrote it up as <a href="https://github.com/petrkindlmann/qa-skills/blob/main/skills/security-testing/references/advisory-response.md"><code>advisory-response.md</code></a> in the <code>security-testing</code> skill, with one small function for the verdict and one for PHP and Node versions. Keep <code>npm audit</code> and OSV-Scanner in CI. They are good at the old bugs, which is most of them.</p>
+
+<h2>What this does not show</h2>
+
+<p>We compared dates. We did not record what <code>npm audit</code> printed on a given day in November, so that part is inferred from when the entry was listed.</p>
+
+<p>The median also depends on how you count. We picked advisories by the day they were listed, which favours the slow ones. If you take only those that projects published since 1 October, the median drops to about 10 days, and that is too low, because the slow ones from that period aren't listed yet. Either way it is days or weeks, and hardly ever hours.</p>
+
+<p>The script, the data and the notes are in the <a href="https://github.com/petrkindlmann/qa-skills/tree/main/docs/evidence/advisory-delay-2026-12-23">evidence folder</a>.</p>
+</article>
+</main>
+<footer><div class="wrap"><a href="/">QA Skills</a> &middot; <a href="/blog/">Blog</a> &middot; <a href="https://github.com/petrkindlmann/qa-skills">GitHub</a> &middot; Built by <a href="https://kindlmann.com">Petr Kindlmann</a></div></footer>
+</body>
+</html>

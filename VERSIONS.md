@@ -1,5 +1,36 @@
 # Versions
 
+## Unreleased
+
+### Does this advisory affect us?
+
+- `security-testing` 2.4 adds `references/advisory-response.md`. `advisoryVerdict` takes the
+  versions observed in each place, the affected ranges and whether the advisory's condition
+  holds, and answers `affected`, `not_exposed`, `not_affected` or `unknown`. A version nobody
+  read, a condition nobody checked and a distribution's backported version all end `unknown`.
+  `runtimeSecurityGap` compares a running PHP or Node with the official release feeds, because
+  no package audit covers the interpreter. The recipe uses versions, settings and the vendor's
+  fix, and no exploit code. Three evals, 12 tests; four deliberate breaks of the helpers were
+  each caught.
+- The reason for it is measured in `docs/evidence/advisory-delay-2026-12-23/`. Of 377 high and
+  critical npm advisories that GitHub's database listed between 1 October and 23 December 2026,
+  the median delay after the project's own advisory was 21.8 days, and 145 took more than 30.
+  For packages with a million or more weekly downloads the median was 18.0 days.
+
+### What can an agent spend, leak, reach and start?
+
+- `ai-system-testing` 2.3 adds `references/spend-and-keys.md`: a fake provider and three helpers.
+  `spendLimitCheck` counts calls and tokens where they arrive and tells a limit that stopped the
+  run from a loop that never started. `keyExposure` searches outputs for a fake key, also in
+  base64, URL and hex form, and needs evidence that the key was used. `accessVerdict` needs one
+  refusal and one working request. Eight tests; seven deliberate breaks were each caught.
+- `scripts/agent_config_check.py` lists what the config of Claude Code, Codex, Cursor, Gemini CLI
+  and VS Code in a repository can start, and with `--base` only what a change adds, including a
+  changed script behind an unchanged hook. It runs nothing. Twelve tests; five deliberate breaks
+  were each caught. `references/agent-config.md` has each tool's approval rules.
+- It was tried on the 1,000 most-starred GitHub repositories: 58 have an entry that starts a local
+  command, and no file was unreadable (`docs/evidence/agent-config-survey-2026-12-24/`).
+
 ## v3.6.1 (2026-11-16)
 
 ### The regression check becomes a command, after 250 real fix commits

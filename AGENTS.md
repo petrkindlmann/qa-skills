@@ -142,7 +142,7 @@ These rules apply when the task changes this repository rather than a user's pro
 | Skill | When to use |
 |---|---|
 | `accessibility-testing` | "accessibility," "a11y," "WCAG," "screen reader," "axe" |
-| `security-testing` | "security test," "OWASP," "OWASP LLM Top 10," "vulnerability," "ZAP," "XSS" |
+| `security-testing` | "security test," "OWASP," "OWASP LLM Top 10," "vulnerability," "ZAP," "XSS," "are we affected by this CVE" |
 | `cross-browser-testing` | "cross-browser," "browser matrix," "BrowserStack," "Safari" |
 | `database-testing` | "database test," "migration test," "data integrity," "SQL test" |
 | `email-testing` | "signup email test," "password reset email," "magic link," "OTP," "Mailpit," "Mailosaur" |
@@ -197,6 +197,6 @@ These rules apply when the task changes this repository rather than a user's pro
 ### Knowledge & Migration
 | Skill | When to use |
 |---|---|
-| `ai-system-testing` | "test our LLM feature," "prompt regression test," "AI feature testing" — testing AI features in your product |
+| `ai-system-testing` | "test our LLM feature," "prompt regression test," "AI feature testing," "runaway agent cost," "agent hooks in a PR" — testing AI features in your product |
 | `chaos-engineering` | "chaos engineering," "fault injection," "resilience," "game day" |
 | `test-migration` | "migrate tests," "switch framework," "Selenium to Playwright" |

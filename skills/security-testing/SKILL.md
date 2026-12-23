@@ -3,9 +3,10 @@ name: security-testing
 description: >-
   Test application security against OWASP Top 10 (2025) with automated CI tooling: OWASP ZAP
   (DAST), dependency/supply-chain scanning (OSV-Scanner, SBOM, provenance), Semgrep SAST,
-  auth/session tests (JWT, OAuth, RBAC), and XSS/CSRF/SQLi/SSRF Playwright patterns.
+  auth/session tests (JWT, OAuth, RBAC), and XSS/CSRF/SQLi/SSRF Playwright patterns. Answers "does
+  this new CVE affect us?" for packages and for PHP or Node itself.
   Use when: "security test," "OWASP," "vulnerability," "ZAP," "XSS," "SSRF," "dependency scan,"
-  "auth testing," "OWASP LLM Top 10," "data left after logout," "shared computer," "another user sees my data." Scope is automated scanning + negative-path security tests in CI, not manual penetration testing.
+  "auth testing," "OWASP LLM Top 10," "data left after logout," "shared computer," "another user sees my data," "are we affected by this CVE," "PHP security release." Scope is automated scanning + negative-path security tests in CI, not manual penetration testing.
   Not for: mapping security controls to regulations (SOC 2, HIPAA, PCI, GDPR) — use compliance-testing;
   pipeline stage wiring and deploy gating mechanics — use ci-cd-integration; purely functional API auth/input
   tests with no attacker model — see api-testing; testing your product's own LLM features or defending the
@@ -14,7 +15,7 @@ description: >-
 license: MIT
 metadata:
   author: kindlmann
-  version: "2.3"
+  version: "2.4"
   category: specialized
 ---
 
@@ -138,16 +139,32 @@ If your app embeds an LLM (chatbot, RAG, agent, copilot), the classic Top 10 abo
 |----|----------|--------------|
 | **LLM01** | Prompt Injection | Direct + indirect injection (instructions hidden in retrieved docs, tool output, file content) override system intent. → DEEP coverage in `ai-system-testing`. |
 | **LLM02** | Sensitive Information Disclosure | Model leaks PII, secrets, other tenants' data, or training data via crafted prompts. → DEEP coverage (detector, scoped tests) in `ai-system-testing`. |
-| **LLM03** | Supply Chain | Provenance of models, adapters, datasets, and plugins; pinned/verified weights; poisoned third-party model or LoRA. |
+| **LLM03** | Supply Chain | Provenance of models, adapters, datasets, and plugins; pinned/verified weights; poisoned third-party model or LoRA. Agent hooks and MCP servers a repository brings along → `agent_config_check.py` in `ai-system-testing`. |
 | **LLM04** | Data and Model Poisoning | Training/fine-tune/RAG-ingest data integrity; backdoors and bias injected via tainted sources. |
 | **LLM05** | Improper Output Handling | LLM output reaching a downstream interpreter unsanitized — XSS, SSRF, SQLi, command injection from generated text. |
-| **LLM06** | Excessive Agency | Agent has more tools/permissions/autonomy than the task needs; can delete, pay, or email without a human gate. |
+| **LLM06** | Excessive Agency | Agent has more tools/permissions/autonomy than the task needs; can delete, pay, or email without a human gate. → `accessVerdict` in `ai-system-testing`. |
 | **LLM07** | System Prompt Leakage | System prompt extractable, and — worse — relied on to hold secrets or enforce authz that belongs server-side. |
 | **LLM08** | Vector and Embedding Weaknesses | RAG retrieval crosses tenant/permission boundaries; embedding inversion; poisoned vectors returned as context. |
 | **LLM09** | Misinformation | Confident fabrication (hallucinated facts, fake citations/URLs, unsafe code) accepted as authoritative. |
-| **LLM10** | Unbounded Consumption | No token/rate/cost ceilings — prompt-driven resource exhaustion, denial-of-wallet, model extraction by query volume. |
+| **LLM10** | Unbounded Consumption | No token/rate/cost ceilings — prompt-driven resource exhaustion, denial-of-wallet, model extraction by query volume. → `spendLimitCheck` in `ai-system-testing`. |
 
 LLM05 (Improper Output Handling) is where the classic Top 10 reconnects: treat LLM output as untrusted input and re-run the A05 Injection checks on anything it produces.
+
+---
+
+## When a New Advisory Lands
+
+A headline, a CVE number or a worried message needs one of four answers: `affected`, `not_exposed`,
+`not_affected` or `unknown`. `references/advisory-response.md` has the steps and two helpers.
+
+1. **Read the project's own advisory** for affected ranges, the fixed version and the condition. Scanners can lag: half of 377 serious npm advisories took more than 21 days to reach GitHub's database in late 2026, so a green scan of a new bug may mean "not listed yet".
+2. **Observe the running version in every place it is deployed,** and whether the condition holds there. A version range, an image tag or the PHP CLI is not the running version.
+3. **Decide with `advisoryVerdict`.** Anything not observed is `unknown`, and `unknown` never closes a ticket.
+4. **Update, observe again, run the application's tests.** Security releases change behaviour.
+
+**Check the interpreter separately.** `composer audit` and `npm audit` do not cover PHP or Node. `runtimeSecurityGap` compares the running version with the official release feeds and lists the security releases it missed.
+
+Versions, settings and the vendor's fix answer the question. Do not fetch or run published exploit code for it.
 
 ---
 
@@ -156,7 +173,7 @@ LLM05 (Improper Output Handling) is where the classic Top 10 reconnects: treat L
 A complete pipeline layers DAST, dependency/supply-chain scanning, SAST, and secret scanning. Config and CI workflows are in `references/scanning-and-ci.md`.
 
 - **OWASP ZAP (DAST):** baseline scan against staging on every PR; `zap-api-scan.py` for APIs. ZAP 2.17.0 is current (weekly `w2026-MM-DD` Docker tags). The **ZAP MCP Server (April 2026)** lets coding agents drive spider/active-scan/alert-analysis for "scan the diff" workflows.
-- **Dependency / supply-chain:** **OSV-Scanner is the default gate** — multi-language and exits non-zero on any vuln. Add SBOM (Syft) + provenance (`cosign` / `attest-build-provenance`) for A03. `npm audit --audit-level=high` is a noisy semver-only quick check, not the gate (it won't flag non-strict-semver versions and doesn't reliably exit non-zero).
+- **Dependency / supply-chain:** **OSV-Scanner is the default gate** — multi-language and exits non-zero on any vuln. Add SBOM (Syft) + provenance (`cosign` / `attest-build-provenance`) for A03. `npm audit --audit-level=high` is a noisy semver-only quick check, not the gate (it won't flag non-strict-semver versions and doesn't reliably exit non-zero). For PHP add `composer audit --locked`: Packagist also reads advisories straight from the projects.
 - **SAST:** **Semgrep `p/owasp-top-ten` is the SAST gate.** `eslint-plugin-security` is a weak secondary signal — see the note below; keep it as a lint-time nudge, not coverage.
 - **Secret scanning:** TruffleHog with `--only-verified` in CI; `git-secrets` pre-commit.
 
@@ -198,6 +215,8 @@ A complete security pipeline has five layers, each a CI step:
 
 **Testing only happy-path auth.** Login works — fine. Does logout invalidate the session? Can an expired token still access resources? Does role escalation work?
 
+**Closing a new CVE because the scanner is green.** Databases list advisories days or weeks after the project does, and no package audit covers PHP or Node itself. Read the project's advisory and the running version.
+
 **Hardcoding secrets in test files.** Tests holding real keys are themselves a vulnerability. Use env vars and CI secrets.
 
 **Skipping SSRF testing.** Any URL-accepting feature (webhooks, image uploads, imports) is an SSRF vector. Test internal addresses and cloud-metadata endpoints.
@@ -234,6 +253,8 @@ Prove the assertions actually fire — a security suite that passes vacuously (w
 - The security Playwright project (`--project=security`) exits 0 against staging AND produces failures when pointed at OWASP Juice Shop (proves assertions fire).
 - Auth/session edge cases each have a passing test: CSRF rejection, expired-token rejection, `alg:none` rejection, session invalidation on logout, RBAC role-escalation prevention.
 - Where the app runs in a browser and keeps a session: the account-switch check returns no findings for the pages and endpoints that show personal data, with the browser and version recorded, or shared-device use is a recorded accepted risk.
+- For a named advisory: a verdict from `advisoryVerdict` with the observed version, condition and command for each place, and after the fix the same observation repeated. Places nobody could check are listed.
+- `runtimeSecurityGap` is `current` for each upstream PHP or Node build in production, or the missed releases are recorded with an owner.
 - No real secrets in test files (`grep` / TruffleHog clean).
 
 ## Related Skills
@@ -251,4 +272,5 @@ Prove the assertions actually fire — a security suite that passes vacuously (w
 - **owasp-tests.md** — runnable Playwright code for OWASP A01–A10 (IDOR, SSRF, injection, crypto, security headers, rate-limiting, supply-chain SBOM/provenance, exceptional conditions), plus the acceptable-status-set matcher note.
 - **scanning-and-ci.md** — ZAP, OSV-Scanner/Snyk, Semgrep + ESLint flat-config SAST, secret scanning, and the five-layer CI pipeline with the runnable dependency gate.
 - **auth-tests.md** — session, JWT (`alg:none`, expiry), and RBAC matrix tests for A07.
+- **advisory-response.md** — `advisoryVerdict` and `runtimeSecurityGap`: from a CVE or headline to affected, not exposed, not affected or unknown, what each scanner misses, and how to prove the fix. PHP and Node included.
 - **account-switch.md** — `accountSwitchLeaks` and `sentinelInBrowser`: A signs in and out, then the signed-out visitor and account B are checked in the same browser context, online and offline, for A's sentinel in responses, pages, Cache Storage, `localStorage`, `sessionStorage` and IndexedDB.

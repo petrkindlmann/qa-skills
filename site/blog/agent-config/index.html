@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What a repo can run when your AI agent opens it | QA Skills</title>
+<meta name="description" content="We read the agent config of the 1,000 most-starred GitHub repositories. 58 can start a command on your machine, and one common way of running an agent never asks first.">
+<meta name="theme-color" content="#fafaf9">
+<link rel="canonical" href="https://qa-skills.com/blog/agent-config/">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%236366f1'/><text x='50' y='68' text-anchor='middle' fill='white' font-size='52' font-family='system-ui' font-weight='700'>Q</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="home" href="/">QA Skills</a><a href="/blog/">Blog</a></div></header>
+<main class="wrap">
+<article>
+<p class="meta">24 December 2026</p>
+<h1>What a repo can run when your AI agent opens it</h1>
+<p class="lead">Coding agents read config files from the repository they work in, and some of those files start commands. We checked the 1,000 most-starred repositories on GitHub. 58 of them have at least one.</p>
+
+<p>That is not a scandal. React uses a startup hook to print instructions for the agent. Supabase uses one to install packages in cloud sessions, and it does nothing on a laptop. These are normal setup scripts.</p>
+
+<p>What surprised us is who gets asked before they run.</p>
+
+<h2>One command that doesn't ask</h2>
+
+<p>If you open an unfamiliar repo in Claude Code, it first asks whether you trust the folder. If you run <code>claude -p</code>, the version without a chat that people put in scripts and CI, it doesn't. Anthropic documents this, but it's easy to miss.</p>
+
+<p>We tried it with version 2.1.357. We made an empty repo with a startup hook that writes one file, and ran <code>claude -p "Reply with the word ok."</code> in it. Claude said ok, and the file was there. With hooks turned off, there was no file.</p>
+
+<p>So if your CI runs an agent on pull requests from outside, somebody can add a hook in the pull request, and it runs with whatever that job can reach.</p>
+
+<h2>What the other tools do</h2>
+
+<p>This is from their documentation on 24 December. We only tried Claude Code ourselves.</p>
+
+<div class="table"><table>
+<thead><tr><th>Tool</th><th>Commands from a repo you haven't approved</th></tr></thead>
+<tbody>
+<tr><td>Claude Code</td><td>Wait for the trust question</td></tr>
+<tr><td>Claude Code, <code>-p</code></td><td>Hooks run and MCP servers connect, without a question</td></tr>
+<tr><td>Codex</td><td>Ignored until you trust the project. You review each hook, and again when it changes</td></tr>
+<tr><td>Gemini CLI</td><td>Folder trust is off by default, but a new or changed hook gives a warning</td></tr>
+<tr><td>Cursor's Agents Window</td><td>Hooks run once the workspace is trusted, with no approval of their own</td></tr>
+<tr><td>VS Code</td><td>Folder-open tasks never run in an untrusted folder</td></tr>
+</tbody></table></div>
+
+<p>We like how Codex does it. Trusting a project once says little about the hook somebody adds next month.</p>
+
+<h2>What we found in the 1,000</h2>
+
+<div class="table"><table>
+<thead><tr><th>Repositories with</th><th class="num">Count</th></tr></thead>
+<tbody>
+<tr><td>Any of the nine config files we read</td><td class="num">114</td></tr>
+<tr><td>Something that starts a local command</td><td class="num">58</td></tr>
+<tr><td>Hooks for Claude Code</td><td class="num">39</td></tr>
+<tr><td>A startup hook or a local server in <code>.mcp.json</code></td><td class="num">38</td></tr>
+<tr><td>A VS Code task that runs when you open the folder</td><td class="num">0</td></tr>
+</tbody></table></div>
+
+<p>The 38 are the ones where <code>claude -p</code> can start something as soon as you run it.</p>
+
+<h2>Review them like CI files</h2>
+
+<p>Most teams look twice when a pull request touches a GitHub workflow. These files deserve the same look, and they are easy to scroll past. We wrote a small script that lists them. It only reads:</p>
+
+<pre><code>python agent_config_check.py --base origin/main</code></pre>
+
+<p>It prints the hooks, servers and tasks a change adds, for the five tools above. It also notices when the hook stays the same and the script behind it changes. Run it from your main branch or an installed copy, because a pull request could edit the script too.</p>
+
+<p>For a repo you don't know, you can also tell Claude Code to leave the project's settings out:</p>
+
+<pre><code>claude -p --setting-sources user "Review this change"</code></pre>
+
+<p>The script and the rules for each tool are in the <a href="https://github.com/petrkindlmann/qa-skills/blob/main/skills/ai-system-testing/references/agent-config.md"><code>ai-system-testing</code></a> skill. The same update has tests for an agent that won't stop spending and for API keys that end up in the browser.</p>
+
+<h2>What this does not show</h2>
+
+<p>We read only files at the top of each repository, so nested projects and skills are missing. Popular projects aren't typical ones either. We didn't judge whether any command is safe, and nothing here says one of these repositories did something wrong.</p>
+
+<p>The script can't tell you that either. It doesn't follow what a script calls next, and it doesn't see plain instructions in a file like <code>AGENTS.md</code>, which can steer an agent without any hook.</p>
+
+<p>The survey script, the data and the notes are in the <a href="https://github.com/petrkindlmann/qa-skills/tree/main/docs/evidence/agent-config-survey-2026-12-24">evidence folder</a>.</p>
+</article>
+</main>
+<footer><div class="wrap"><a href="/">QA Skills</a> &middot; <a href="/blog/">Blog</a> &middot; <a href="https://github.com/petrkindlmann/qa-skills">GitHub</a> &middot; Built by <a href="https://kindlmann.com">Petr Kindlmann</a></div></footer>
+</body>
+</html>

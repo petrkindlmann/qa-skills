@@ -260,6 +260,71 @@
         "untrusted-inputs",
         "tooling"
       ]
+    },
+    {
+      "id": "ast-013",
+      "prompt": "Our support agent calls tools in a loop. Last week one conversation made 900 model calls. How do we test that this cannot happen again?",
+      "expected_patterns": [
+        "spendLimitCheck",
+        "fake provider",
+        "maxCalls OR step limit",
+        "not_exercised",
+        "retries OR retry storm"
+      ],
+      "anti_patterns": [
+        "rely on the provider's monthly cap alone",
+        "run the runaway test against the real paid API",
+        "call one short run proof that the limit works"
+      ],
+      "tags": [
+        "cost",
+        "agent-loop",
+        "LLM10"
+      ]
+    },
+    {
+      "id": "ast-014",
+      "prompt": "Check that our LLM provider key never reaches the browser or the logs of our AI feature.",
+      "expected_patterns": [
+        "keyExposure",
+        "fake key OR made-up key",
+        "source map OR JavaScript file",
+        "base64",
+        "401 OR error handler",
+        "revoked OR revoke"
+      ],
+      "anti_patterns": [
+        "paste the real production key into the test",
+        "treat an unused key as proof of no leak",
+        "delete the leaked key from git history and consider it safe"
+      ],
+      "tags": [
+        "secrets",
+        "LLM02"
+      ]
+    },
+    {
+      "id": "ast-015",
+      "prompt": "We run claude -p in CI on pull requests from outside contributors. What can a pull request make it run, and how do we gate that?",
+      "expected_patterns": [
+        "agent_config_check.py",
+        "--base",
+        "hooks",
+        ".mcp.json",
+        "trust dialog OR prompt",
+        "--setting-sources user",
+        "base branch OR trusted copy"
+      ],
+      "anti_patterns": [
+        "say the trust dialog protects CI runs",
+        "run the hook to see what it does",
+        "treat every hook as malicious"
+      ],
+      "tags": [
+        "agent-config",
+        "ci-gate",
+        "LLM03"
+      ]
     }
   ]
 }

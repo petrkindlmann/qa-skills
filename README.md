@@ -120,6 +120,8 @@ the intended routing.
 | "Run a visual regression check on the homepage" | `visual-testing` |
 | "Load test our API with 1000 concurrent users" | `performance-testing` |
 | "Check our app for OWASP Top 10 vulnerabilities" | `security-testing` |
+| "PHP just had a security release, are we affected?" | `security-testing` |
+| "Can a pull request make our CI agent run something?" | `ai-system-testing` |
 | "Set up synthetic monitoring for critical flows" | `synthetic-monitoring` |
 
 ---

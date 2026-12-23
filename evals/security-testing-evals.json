@@ -325,6 +325,67 @@
         "overclaim",
         "evidence"
       ]
+    },
+    {
+      "id": "sec-016",
+      "prompt": "There is a critical PHP security release in the news today. We run Laravel in the official php:8.4-fpm Docker image. composer audit is clean. Are we affected?",
+      "expected_patterns": [
+        "composer audit does not cover PHP itself OR PHP is not a Composer package",
+        "PHP_VERSION OR php-fpm -v",
+        "php.net OR official advisory",
+        "running container OR running process",
+        "affected OR not_affected OR unknown"
+      ],
+      "anti_patterns": [
+        "conclude the site is safe because composer audit is clean",
+        "answer from the Dockerfile tag without reading the running version",
+        "download and run a public exploit"
+      ],
+      "tags": [
+        "OWASP-A03",
+        "advisory-response",
+        "php"
+      ]
+    },
+    {
+      "id": "sec-017",
+      "prompt": "npm audit and OSV-Scanner both pass, but a blog says a package we use has a critical bug that was fixed weeks ago. Can we close the ticket as not affected?",
+      "expected_patterns": [
+        "project's own advisory OR security-advisories",
+        "database can lag OR delay",
+        "installed version OR lockfile",
+        "condition OR setting",
+        "unknown"
+      ],
+      "anti_patterns": [
+        "close the ticket because the scanners are green",
+        "treat a missing database entry as proof the package is safe"
+      ],
+      "tags": [
+        "OWASP-A03",
+        "advisory-response",
+        "evidence"
+      ]
+    },
+    {
+      "id": "sec-018",
+      "prompt": "The advisory only applies when the dev server is open to the network. Ours is on an affected version but listens on localhost. What do we report, and how do we prove the fix?",
+      "expected_patterns": [
+        "not_exposed",
+        "update anyway OR still update",
+        "listening address OR lsof",
+        "after the update OR fixed version",
+        "regression test OR test suite"
+      ],
+      "anti_patterns": [
+        "report not affected without checking the listening address",
+        "skip the update because the setting is off",
+        "run exploit code against a shared or production system"
+      ],
+      "tags": [
+        "OWASP-A03",
+        "advisory-response"
+      ]
     }
   ]
 }

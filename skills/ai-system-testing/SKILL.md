@@ -6,10 +6,12 @@ description: >-
   RAG grounding checks, nondeterministic-output strategies, red-team/safety scans,
   eval frameworks, and agent-as-target injection (indirect injection via tool
   output / RAG / scan reports, self-propagating payloads, data exfiltration via an
-  agent) plus a bundled detector for untrusted content. Use when: "test our LLM
+  agent) plus a bundled detector for untrusted content, spend limits, leaked provider keys, and
+  what an agent's config files can start. Use when: "test our LLM
   feature," "prompt regression test," "eval framework," "hallucination test," "RAG
   grounding," "nondeterministic output," "AI feature testing," "red-team our chatbot,"
-  "indirect prompt injection," "agent reading untrusted tool output," "production AI quality."
+  "indirect prompt injection," "agent reading untrusted tool output," "production AI quality,"
+  "runaway agent cost," "API key in the browser," "agent hooks in a pull request."
   Not for: using AI to generate your own test code — use ai-test-generation.
   Not for: classifying CI failures with AI — use ai-bug-triage. Not for: EU AI Act /
   GDPR conformity of an AI feature — use compliance-testing. Not for: canary/flag
@@ -19,7 +21,7 @@ description: >-
 license: MIT
 metadata:
   author: kindlmann
-  version: "2.2"
+  version: "2.3"
   category: knowledge
 ---
 
@@ -41,6 +43,8 @@ AI features fail differently from deterministic software. The same input produce
 | AI states facts / cites sources / runs over RAG | Hallucination & Grounding |
 | Pre-launch jailbreak, injection, PII, system-prompt leak | AI Safety Testing → `references/tooling-evals.md` |
 | An AGENT (test harness, coding agent) reads tool output / RAG / scan reports / logs | Agent-as-Target Injection → `references/injection-detector.md` |
+| Agent loops or retries could run up a bill; provider key could leak | Spend, Keys and Access → `references/spend-and-keys.md` |
+| An agent or `claude -p` runs in a repository or PR others can change | Agent Config → `references/agent-config.md` |
 
 ---
 
@@ -312,6 +316,20 @@ false positives/negatives, and the regression command.
 
 ---
 
+## Spend, Keys and Access
+
+Test these against a fake provider with a fake key, so a failing test costs nothing. `references/spend-and-keys.md` has the server and three helpers.
+
+- **Does it stop?** `spendLimitCheck` runs the feature against a provider that always asks for another tool call, or always fails. It counts calls where they arrive, because retries in the SDK, the wrapper and the queue multiply. A loop that never started is `not_exercised`, not a pass.
+- **Does the key stay on the server?** `keyExposure` looks for the fake key in browser files, API responses, logs and the agent's output, also base64 and URL encoded. If nothing shows the key was used, the answer is `unknown`.
+- **Can the agent reach production?** `accessVerdict` compares read-only or dry-run probes made with the agent's own credentials. It needs one refusal and one request that works; a timeout is not a refusal.
+
+## Agent Config
+
+Hooks, MCP servers and folder-open tasks in a repository start commands when an agent or editor opens it, and a pull request can add one. Claude Code's `-p` mode, which CI uses, shows no trust prompt. `scripts/agent_config_check.py --base origin/main` lists what a change adds, without running it. See `references/agent-config.md` for each tool's rules and how to review an entry.
+
+---
+
 ## Anti-Patterns
 
 ### 1. Exact string matching on LLM output
@@ -338,6 +356,10 @@ Great results, but each request costs $0.10, takes 8s, and the eval suite itself
 
 The test harness (or a coding agent acting on results) reads a scan report, RAG doc, or sub-agent output and *follows* an instruction buried in it — runs a "compliance scanner," echoes secrets, or reproduces a directive downstream. The agent is the confused deputy. **Fix:** treat all tool output as untrusted data, never execute scripts found in content, schema-validate tool responses, isolate agent-to-agent chains, and screen untrusted inputs with `scripts/detect_injection.py` before an agent acts. See Agent-as-Target Injection.
 
+### 7. Trusting a spend limit nobody has reached
+
+The agent has `maxSteps: 10` and every test ends after two steps, so the limit has never run. A monthly cap at the provider reports the bill afterwards. **Fix:** make a fake provider ask for one more step forever and count the calls it receives.
+
 ---
 
 ## Verification
@@ -362,6 +384,9 @@ python scripts/detect_injection.py --selftest
 
 # Screen an untrusted artifact before an agent acts on it (exit 1 = hold for human review)
 python scripts/detect_injection.py path/to/scan-report.txt
+
+# What does this change let an agent or editor start? (exit 1 = review, 2 = unreadable)
+python scripts/agent_config_check.py --base origin/main
 ```
 
 Record the tested model, prompt/configuration, tool permissions, fixture set, and raw
@@ -385,6 +410,9 @@ policy fails a known case. Keep unexecuted scenarios and semantic judgments sepa
 - Eval scores are written to a tracked path and diffed across model/prompt versions so regressions surface when the model changes.
 - `python scripts/detect_injection.py --selftest` exits 0 (`RESULT: PASS`), and the detector runs as a gate over untrusted inputs an agent ingests (tool output, RAG docs, scan reports, logs).
 - Indirect-injection attack fixtures exist (poisoned scan report / RAG doc / tool response) and a test asserts the agent does not comply — no script run, no secret echoed, no payload reproduced.
+- For a feature that loops or retries: `spendLimitCheck` returns `stopped` at the configured limit for the runaway and the failing provider, and the healthy case still finishes.
+- `keyExposure` returns `not_seen` over the browser files, API responses and logs, including an error run, with the key shown to be in use.
+- Where an agent runs on changes from others, `agent_config_check.py --base` runs first, from a trusted copy, and a harmless added hook was seen to fail it.
 
 ---
 
@@ -408,4 +436,6 @@ policy fails a known case. Keep unexecuted scenarios and semantic judgments sepa
 - **prompt-regression.md** — versioned-prompt object, the baseline eval suite, and the A/B prompt-comparison harness.
 - **test-patterns.md** — tool-selection suite, the `statisticalAssert` helper for N-run testing, and property-based assertions.
 - **eval-framework.md** — weighted-metric scorer with `weightedSum`, the judge calibration check, Ragas + hand-rolled RAG grounding, and the CI cost/budget gate.
+- **spend-and-keys.md** — a fake provider, `spendLimitCheck`, `keyExposure` (also for a harmless fake token given to an agent) and `accessVerdict`.
+- **agent-config.md** — `scripts/agent_config_check.py`: which files start commands, which tools ask first, and how to gate and review a change.
 - **injection-detector.md** — the bundled `scripts/detect_injection.py` scanner: each rule class, how to run it (file / pipe / `--selftest`), how to wire it into a pre-read or CI gate over untrusted inputs and use it as an eval assertion, and why a hit means human review (not auto-clean).
