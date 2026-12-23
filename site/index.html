@@ -3,9 +3,20 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>QA Skills for AI Agents</title>
-<meta name="description" content="Agent skills that make AI coding agents write tests like a senior QA engineer. Playwright, test strategy, CI/CD, flaky test management, and more.">
+<title>QA Skills: 50 testing skills for AI coding agents</title>
+<meta name="description" content="50 open-source testing skills for Claude Code, Codex, Cursor and other coding agents. Playwright, API, payment and email tests, test review and CI, with published results.">
 <meta name="theme-color" content="#fafaf9">
+<link rel="canonical" href="https://qa-skills.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="QA Skills">
+<meta property="og:url" content="https://qa-skills.com/">
+<meta property="og:title" content="QA Skills: 50 testing skills for AI coding agents">
+<meta property="og:description" content="Would your agent's tests catch the bug? 50 open-source skills for writing, reviewing and running tests, with published results.">
+<meta property="og:image" content="https://qa-skills.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="QA Skills. Would your agent's tests catch the bug?">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%236366f1'/><text x='50' y='68' text-anchor='middle' fill='white' font-size='52' font-family='system-ui' font-weight='700'>Q</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,297 +25,446 @@
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
 ::selection{background:#ddd6fe;color:#1c1a18}
 html{scroll-behavior:smooth}
-body{font-family:'Inter',-apple-system,sans-serif;background:#fafaf9;color:#1c1a18;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-a{color:#6366f1;text-decoration:none;font-weight:500;transition:color .2s}
-a:hover{color:#4f46e5}
-code,pre,.mono{font-family:'IBM Plex Mono',monospace}
-
-/* Animations */
-@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-.fade{opacity:0;animation:fadeUp .6s ease forwards}
-.fade-d1{animation-delay:.1s}
-.fade-d2{animation-delay:.2s}
-.fade-d3{animation-delay:.35s}
-.fade-d4{animation-delay:.5s}
-.fade-d5{animation-delay:.65s}
-.reveal{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.16,1,.3,1)}
-.reveal.visible{opacity:1;transform:none}
-@media(prefers-reduced-motion:reduce){.fade,.reveal{animation:none;opacity:1;transform:none;transition:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{font-family:'Inter',-apple-system,sans-serif;background:#fafaf9;color:#1c1a18;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:#4f46e5;text-decoration:none;font-weight:500;transition:color .2s}
+a:hover{color:#3730a3}
+a:focus-visible,button:focus-visible,pre:focus-visible{outline:2px solid #6366f1;outline-offset:3px;border-radius:4px}
+code,pre{font-family:'IBM Plex Mono',monospace}
 
 /* Layout */
 .container{max-width:960px;margin:0 auto;padding:0 20px}
 @media(min-width:640px){.container{padding:0 24px}}
-.container-narrow{max-width:560px;margin:0 auto;padding:0 20px}
-@media(min-width:640px){.container-narrow{padding:0 24px}}
+section{scroll-margin-top:16px}
+.section{padding:56px 0;border-top:1px solid #e7e5e4}
+@media(min-width:640px){.section{padding:72px 0}}
+.section h2{font-size:24px;font-weight:700;letter-spacing:-0.02em;line-height:1.3;margin-bottom:8px;max-width:640px}
+@media(min-width:640px){.section h2{font-size:28px}}
+.section .sub{color:#57534e;margin-bottom:32px;font-size:15px;line-height:1.7;max-width:640px}
+
+/* ─── NAV ─── */
+.nav{padding:18px 0}
+.nav .container{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.nav a{font-size:14px;color:#57534e}
+.nav a:hover{color:#1c1a18}
+.nav .home{font-weight:700;color:#1c1a18;white-space:nowrap}
+.nav-links{display:flex;gap:16px}
+@media(min-width:640px){.nav-links{gap:28px}}
 
 /* ─── HERO ─── */
-.hero{padding:120px 0 0;position:relative}
-@media(min-width:640px){.hero{padding:160px 0 0}}
-.hero-grid{display:grid;grid-template-columns:1fr;gap:40px}
-@media(min-width:768px){.hero-grid{grid-template-columns:1fr 1fr;gap:48px;align-items:center}}
-
-.hero-text{max-width:480px}
-.hero-badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#6366f1;background:#ede9fe;padding:5px 12px;border-radius:20px;margin-bottom:20px;letter-spacing:.02em}
-.hero h1{font-size:32px;font-weight:800;letter-spacing:-0.035em;line-height:1.12;margin-bottom:16px;color:#1c1a18}
+.hero{padding:40px 0 56px}
+@media(min-width:640px){.hero{padding:72px 0 80px}}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
+@media(min-width:768px){.hero-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 48px;grid-template-rows:auto 1fr}.install{grid-column:2;grid-row:1/3;align-self:center}}
+.hero-badge{display:inline-block;font-size:12px;font-weight:600;color:#4f46e5;background:#ede9fe;padding:5px 12px;border-radius:20px;margin-bottom:20px;letter-spacing:.02em}
+.hero h1{font-size:34px;font-weight:800;letter-spacing:-0.035em;line-height:1.12;margin-bottom:16px}
 @media(min-width:640px){.hero h1{font-size:42px}}
 @media(min-width:1024px){.hero h1{font-size:48px}}
-.hero .lead{font-size:15px;color:#78716c;line-height:1.75;margin-bottom:24px}
-
-.hero-cta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:10px;font-weight:600;font-size:14px;transition:all .2s;border:none;cursor:pointer;text-decoration:none;min-height:44px}
-.btn-dark{background:#1c1917;color:#fafaf9}
-.btn-dark:hover{background:#292524;color:#fafaf9;transform:translateY(-2px);box-shadow:0 6px 16px rgba(28,25,24,.2)}
-.btn-ghost{background:transparent;color:#57534e;border:1px solid #d6d3d1}
-.btn-ghost:hover{border-color:#a8a29e;color:#1c1a18;transform:translateY(-1px)}
+.hero .lead{font-size:16px;color:#57534e;line-height:1.7}
+@media(min-width:768px){.hero .lead{margin-bottom:28px}}
+.hero-cta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:10px;font-weight:600;font-size:14px;min-height:44px;color:#44403c;border:1px solid #d6d3d1;background:#fff;transition:border-color .2s,color .2s}
+.btn:hover{border-color:#a8a29e;color:#1c1a18}
 .btn svg{width:16px;height:16px}
-.hero-agents{font-size:12px;color:#a8a29e}
-.hero-agents span{color:#78716c}
-.hero-author{font-size:13px;color:#78716c;margin-top:12px;line-height:1.6}
-.hero-author a{color:#57534e;font-weight:500}
-.hero-author a:hover{color:#1c1a18}
+.hero-meta{font-size:13px;color:#57534e;line-height:1.6}
+.hero-meta+.hero-meta{margin-top:8px}
 
-/* Other tools */
-.tools-section{padding:48px 0;border-top:1px solid #e7e5e4}
-@media(min-width:640px){.tools-section{padding:56px 0}}
-.tools-label{font-size:13px;color:#78716c;margin-bottom:16px}
-.tools-grid{display:grid;grid-template-columns:1fr;gap:1px;background:#e7e5e4;border:1px solid #e7e5e4;border-radius:12px;overflow:hidden}
-@media(min-width:640px){.tools-grid{grid-template-columns:repeat(2,1fr)}}
-.tool-card{background:#fff;padding:18px 22px;transition:background .2s}
-.tool-card:hover{background:#f5f5f4}
-.tool-card a{font-weight:600;font-size:14px;color:#1c1a18;text-decoration:none}
-.tool-card a:hover{color:#6366f1}
-.tool-card p{font-size:13px;color:#78716c;margin-top:2px;line-height:1.5}
+/* ─── INSTALL ─── */
+.install{background:#1c1917;color:#d6d3d1;border-radius:14px;padding:22px;box-shadow:0 24px 48px -12px rgba(28,25,24,.18)}
+@media(min-width:640px){.install{padding:26px}}
+.install h2{font-size:17px;font-weight:700;color:#fafaf9;margin-bottom:4px}
+.install h2:not(:first-child){margin-top:26px;padding-top:22px;border-top:1px solid #44403c}
+.install p{font-size:13.5px;color:#d6d3d1;line-height:1.6;margin-bottom:12px}
+.install ul{list-style:none;font-size:13.5px;line-height:1.5;margin-bottom:14px}
+.install li{padding:3px 0}
+.install a{color:#c7d2fe}
+.install a:hover{color:#fff}
+.install li a{font-family:'IBM Plex Mono',monospace;font-size:13px}
+.cmd{background:#0c0a09;border:1px solid #44403c;border-radius:10px;padding:14px}
+.cmd span{white-space:nowrap}
+.cmd code{display:block;font-size:13px;line-height:1.65;color:#fafaf9;overflow-wrap:anywhere}
+.copy{margin-top:12px;width:100%;min-height:44px;border:none;border-radius:8px;font:600 14px 'Inter',-apple-system,sans-serif;cursor:pointer;background:#4f46e5;color:#fff;transition:background .2s}
+.copy:hover{background:#4338ca}
+.copy.quiet{background:#292524;color:#fafaf9;border:1px solid #57534e}
+.copy.quiet:hover{background:#44403c}
 
-/* Terminal */
-.hero-terminal{background:#1c1917;border-radius:12px;overflow:hidden;box-shadow:0 24px 48px -12px rgba(28,25,24,.18),0 0 0 1px rgba(28,25,24,.05);transition:transform .35s cubic-bezier(.16,1,.3,1),box-shadow .35s ease}
-.hero-terminal:hover{transform:translateY(-4px);box-shadow:0 40px 64px -12px rgba(28,25,24,.3),0 0 0 1px rgba(28,25,24,.1)}
-.term-bar{display:flex;align-items:center;gap:6px;padding:12px 16px;border-bottom:1px solid #292524}
-.term-dot{width:8px;height:8px;border-radius:50%;opacity:.7}
-.term-dot-r{background:#ef4444}.term-dot-y{background:#eab308}.term-dot-g{background:#22c55e}
-.term-bar-title{margin-left:8px;font-size:11px;color:#57534e;font-family:'IBM Plex Mono',monospace}
-.term-body{padding:16px 18px 20px;font-family:'IBM Plex Mono',monospace;font-size:13px;line-height:1.85;color:#d6d3d1}
-@media(min-width:640px){.term-body{padding:18px 22px 22px}}
-.term-line{display:flex;align-items:center;gap:8px}
-.term-prompt{color:#57534e;user-select:none}
-.term-cursor{display:inline-block;width:7px;height:16px;background:#6366f1;margin-left:2px;animation:blink 1s step-end infinite;vertical-align:middle}
-@keyframes blink{50%{opacity:0}}
-.term-output{color:#57534e;margin-top:4px;font-size:12px}
-.term-output .ok{color:#4ade80}
-.term-output .count{color:#93c5fd}
-.term-copy{position:absolute;top:12px;right:14px;background:none;border:none;padding:6px;cursor:pointer;color:#57534e;transition:color .2s;border-radius:4px}
-.term-copy:hover{color:#d6d3d1}
-.term-copy svg{width:14px;height:14px}
-.term-copy.copied{color:#22c55e}
-.term-wrap{position:relative}
+/* ─── NUMBERS ─── */
+.numbers{padding:36px 0 32px;border-top:1px solid #e7e5e4;background:#fff}
+.numbers dl{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}
+@media(min-width:640px){.numbers dl{grid-template-columns:repeat(4,1fr);gap:32px}}
+.numbers dl div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
+.numbers dd{font-size:32px;font-weight:800;letter-spacing:-0.03em;line-height:1.15}
+@media(min-width:640px){.numbers dd{font-size:38px}}
+.numbers dt{font-size:13.5px;color:#57534e;margin-top:4px}
+.numbers p{font-size:12.5px;color:#57534e;margin-top:22px}
 
-/* ─── PROOF STRIP ─── */
-.proof-strip{padding:48px 0;border-top:1px solid #e7e5e4;margin-top:64px}
-@media(min-width:640px){.proof-strip{padding:56px 0;margin-top:80px}}
-.proof-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px 24px}
-@media(min-width:640px){.proof-grid{grid-template-columns:repeat(4,1fr);gap:32px}}
-.proof-item{font-size:13px;color:#57534e;line-height:1.5;padding-left:14px;border-left:2px solid #d6d3d1;transition:border-color .2s,color .2s}
-.proof-item:hover{border-color:#6366f1;color:#1c1a18}
-.proof-item strong{display:block;color:#1c1a18;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
+/* ─── EVIDENCE ─── */
+.cards{display:grid;grid-template-columns:1fr;gap:1px;background:#e7e5e4;border:1px solid #e7e5e4;border-radius:12px;overflow:hidden}
+@media(min-width:768px){.cards{grid-template-columns:repeat(3,1fr)}}
+.card{background:#fff;padding:22px}
+.card h3{font-size:17px;font-weight:700;line-height:1.35;letter-spacing:-0.01em;margin-bottom:8px}
+.card p{font-size:14px;color:#57534e;line-height:1.65;margin-bottom:12px}
+.card a{font-size:14px;text-decoration:underline;text-underline-offset:3px}
 
-/* ─── PROBLEM ─── */
-.problem{padding:56px 0;border-top:1px solid #e7e5e4}
-@media(min-width:640px){.problem{padding:72px 0}}
-.problem h2{font-size:24px;font-weight:700;letter-spacing:-0.02em;line-height:1.3;margin-bottom:8px}
-@media(min-width:640px){.problem h2{font-size:28px}}
-.problem .sub{color:#78716c;margin-bottom:32px;font-size:15px;line-height:1.7;max-width:520px}
-.problem-grid{display:grid;grid-template-columns:1fr;gap:1px;background:#e7e5e4;border:1px solid #e7e5e4;border-radius:12px;overflow:hidden}
-@media(min-width:640px){.problem-grid{grid-template-columns:repeat(3,1fr)}}
-.problem-card{background:#fff;padding:22px;transition:background .2s,transform .2s}
-.problem-card:hover{background:#f5f5f4;transform:translateY(-1px)}
-.problem-card .label{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#a8a29e;font-weight:500;margin-bottom:10px}
-.problem-card p{font-size:14px;color:#57534e;line-height:1.65}
-.problem-card strong{color:#1c1a18;font-weight:600}
-.problem-card code{font-size:11.5px;background:#f5f5f4;padding:2px 6px;border-radius:4px;color:#44403c;word-break:break-all}
+/* ─── EXAMPLE ─── */
+.pair{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;margin-bottom:28px}
+.take{background:#1c1917;border-radius:12px;overflow:hidden;color:#d6d3d1}
+.take-head{padding:14px 18px;border-bottom:1px solid #44403c;display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;font-size:14px}
+.take-head h3{font-size:14px;font-weight:600;color:#fafaf9}
+.missed{color:#fca5a5}
+.caught{color:#86efac}
+.take pre{padding:16px 0;font-size:12.5px;line-height:1.75;overflow-x:auto}
+.take pre code{display:block;width:max-content;min-width:100%;padding:0 18px}
+.take mark{display:inline-block;width:calc(100% + 36px);margin:0 -18px;padding:0 18px 0 15px;border-left:3px solid #86efac;background:#1f3a2a;color:#f0fdf4}
+.take-foot{padding:0 18px 16px;font-size:13px}
+.take-foot a{color:#c7d2fe;text-decoration:underline;text-underline-offset:3px}
+.prose{font-size:15px;color:#44403c;line-height:1.75;max-width:640px}
+.prose+.prose{margin-top:14px}
+.prose a{text-decoration:underline;text-underline-offset:3px}
+.table-wrap{overflow-x:auto;margin:24px 0}
+table{border-collapse:collapse;width:100%;font-size:14px;background:#fff}
+th,td{text-align:left;padding:11px 14px;border:1px solid #e7e5e4;vertical-align:top}
+thead th{font-size:13px;color:#57534e;font-weight:600}
+tbody th{font-weight:500}
+td{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:639px){table{font-size:13px}th,td{padding:9px 8px}thead th{font-size:12px}}
 
 /* ─── CHANGES ─── */
-.changes{padding:56px 0;border-top:1px solid #e7e5e4}
-@media(min-width:640px){.changes{padding:72px 0}}
-.changes h2{font-size:24px;font-weight:700;letter-spacing:-0.02em;line-height:1.3;margin-bottom:32px;max-width:600px}
-@media(min-width:640px){.changes h2{font-size:28px}}
-.change-list{display:grid;grid-template-columns:1fr;gap:1px;background:#e7e5e4;border:1px solid #e7e5e4;border-radius:12px;overflow:hidden}
-.change-row{display:grid;grid-template-columns:1fr;gap:4px;background:#fff;padding:18px 22px;transition:background .2s}
-.change-row:hover{background:#f5f5f4}
-@media(min-width:640px){.change-row{grid-template-columns:140px 1fr;gap:20px;padding:20px 24px}}
-.change-skill{font-size:13px;font-weight:600;color:#1c1a18;font-family:'IBM Plex Mono',monospace;padding-top:1px}
-.change-what{font-size:14px;color:#57534e;line-height:1.65}
+.change-list{display:grid;grid-template-columns:1fr;gap:1px;background:#e7e5e4;border:1px solid #e7e5e4;border-radius:12px;overflow:hidden;margin-top:24px}
+.change-row{display:grid;grid-template-columns:1fr;gap:4px;background:#fff;padding:18px 22px}
+@media(min-width:640px){.change-row{grid-template-columns:190px 1fr;gap:20px;padding:20px 24px}}
+.change-row a{font-size:13px;font-weight:600;font-family:'IBM Plex Mono',monospace;padding-top:1px}
+.change-row p{font-size:14px;color:#57534e;line-height:1.65}
 
-/* ─── CATEGORIES ─── */
-.categories{padding:56px 0;border-top:1px solid #e7e5e4}
-@media(min-width:640px){.categories{padding:72px 0}}
-.categories h2{font-size:24px;font-weight:700;letter-spacing:-0.02em;line-height:1.3;margin-bottom:6px}
-@media(min-width:640px){.categories h2{font-size:28px}}
-.categories .sub{color:#78716c;margin-bottom:32px;font-size:15px}
-.cat-grid{display:grid;grid-template-columns:1fr;gap:1px;background:#e7e5e4;border:1px solid #e7e5e4;border-radius:12px;overflow:hidden}
-@media(min-width:480px){.cat-grid{grid-template-columns:repeat(2,1fr)}}
-@media(min-width:768px){.cat-grid{grid-template-columns:repeat(3,1fr)}}
-.cat-cell{background:#fff;padding:18px 22px;transition:background .2s}
-.cat-cell:hover{background:#f5f5f4}
-.cat-name{font-weight:600;font-size:14px;margin-bottom:1px;color:#1c1a18}
-.cat-count{font-size:12px;color:#a8a29e;margin-bottom:8px}
-.cat-skills{font-size:11px;color:#78716c;line-height:1.7;font-family:'IBM Plex Mono',monospace}
+/* ─── SKILLS ─── */
+.cats{columns:1;column-gap:48px}
+@media(min-width:768px){.cats{columns:2}}
+.cat{break-inside:avoid;margin-bottom:32px}
+.cat h3{font-size:15px;font-weight:700;padding-bottom:8px;border-bottom:1px solid #d6d3d1}
+.cat h3 span{font-weight:500;color:#57534e;margin-left:4px}
+.cat ul{list-style:none}
+.cat li{font-size:13.5px;color:#57534e;line-height:1.55;padding:9px 0;border-bottom:1px solid #e7e5e4}
+.cat li a{display:block;font-family:'IBM Plex Mono',monospace;font-size:13px}
 
-/* ─── AI SECTION ─── */
-.ai-section{padding:56px 0;border-top:1px solid #e7e5e4}
-@media(min-width:640px){.ai-section{padding:72px 0}}
-.ai-header{margin-bottom:24px}
-.ai-header h2{font-size:22px;font-weight:700;letter-spacing:-0.02em;margin-bottom:4px}
-@media(min-width:640px){.ai-header h2{font-size:26px}}
-.ai-header .sub{color:#78716c;font-size:14px;line-height:1.6}
-.ai-grid{display:grid;grid-template-columns:1fr;gap:1px;background:#e7e5e4;border:1px solid #e7e5e4;border-radius:12px;overflow:hidden}
-@media(min-width:640px){.ai-grid{grid-template-columns:repeat(2,1fr)}}
-.ai-item{background:#fff;padding:20px 22px;transition:background .2s}
-.ai-item:hover{background:#f5f5f4}
-.ai-item .ai-name{font-weight:600;font-size:13px;color:#1c1a18;margin-bottom:6px;font-family:'IBM Plex Mono',monospace}
-.ai-item .ai-desc{font-size:13px;color:#78716c;line-height:1.6}
-
-/* ─── WHY ─── */
-.why-section{padding:48px 0;border-top:1px solid #e7e5e4}
-@media(min-width:640px){.why-section{padding:56px 0}}
-.why-section h2{font-size:20px;font-weight:700;letter-spacing:-0.02em;margin-bottom:10px}
-.why-text{font-size:15px;color:#57534e;line-height:1.75;max-width:600px}
-.why-text+.why-text{margin-top:14px}
-.why-text a{text-decoration:underline;text-underline-offset:3px}
+/* ─── OTHER TOOLS ─── */
+.tools-grid{display:grid;grid-template-columns:1fr;gap:1px;background:#e7e5e4;border:1px solid #e7e5e4;border-radius:12px;overflow:hidden;margin-top:20px}
+@media(min-width:640px){.tools-grid{grid-template-columns:repeat(2,1fr)}}
+.tool-card{background:#fff;padding:18px 22px}
+.tool-card a{font-weight:600;font-size:14px;color:#1c1a18}
+.tool-card a:hover{color:#4f46e5}
+.tool-card p{font-size:13px;color:#57534e;margin-top:2px;line-height:1.5}
+.section.small{padding:48px 0}
+.section.small h2{font-size:20px}
 
 /* ─── FOOTER ─── */
-footer{border-top:1px solid #e7e5e4;padding:40px 0 48px;text-align:center}
-.footer-author{font-size:14px;color:#78716c;margin-bottom:6px}
-.footer-author a{color:#1c1a18;font-weight:600}
-.footer-links{font-size:12px;color:#a8a29e}
-.footer-links a{color:#a8a29e;margin:0 5px;transition:color .2s}
-.footer-links a:hover{color:#78716c}
-
-@media(max-width:767px){
-  .hero-terminal{margin-top:8px}
-}
+footer{border-top:1px solid #e7e5e4;padding:40px 0 48px;text-align:center;font-size:14px;color:#57534e}
+footer p+p{margin-top:8px;font-size:13px}
+footer a{color:#44403c;margin:0 6px}
 </style>
 </head>
 <body>
 
+<header class="nav">
+  <div class="container">
+    <a class="home" href="/">QA Skills</a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="#skills">Skills</a>
+      <a href="#evidence">Evidence</a>
+      <a href="/blog/">Blog</a>
+      <a href="https://github.com/petrkindlmann/qa-skills">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
 <!-- ─── HERO ─── -->
 <section class="hero">
-  <div class="container">
-    <div class="hero-grid">
-      <div class="hero-text">
-        <div class="hero-badge fade">50 skills &middot; Open source &middot; MIT</div>
-        <h1 class="fade fade-d1">Stop fixing your AI agent's tests.</h1>
-        <p class="lead fade fade-d2">You ask it to write a Playwright test. It gives you CSS selectors, waitForTimeout, and login boilerplate copy-pasted into every file. You spend more time fixing the output than you saved. These 50 skills help your agent generate tests that follow modern QA practice instead of generic LLM patterns.</p>
-        <div class="hero-cta fade fade-d3">
-          <a href="https://github.com/petrkindlmann/qa-skills" class="btn btn-dark">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
-            View on GitHub
-          </a>
-          <a href="#what-changes" class="btn btn-ghost">See what changes</a>
-        </div>
-        <div class="hero-agents fade fade-d4">Works with <span>Claude Code</span>, <span>Codex</span>, <span>Cursor</span>, <span>Gemini CLI</span>, <span>VS Code</span>, <span>Windsurf</span></div>
-        <div class="hero-author fade fade-d5">Built by <a href="https://kindlmann.com">Petr Kindlmann</a> — QA automation across 6+ production sites, creator of <a href="https://breakit.dev">breakit</a>, <a href="https://complicer.com">Complicer</a>, and <a href="https://kindlm.com">KindLM</a>.</div>
+  <div class="container hero-grid">
+    <div>
+      <p class="hero-badge">50 skills &middot; Open source &middot; MIT</p>
+      <h1>Would your agent's tests catch the bug?</h1>
+      <p class="lead">A coding agent can write a green test suite in minutes. That doesn't mean the tests would notice if the code broke. These 50 skills are instruction files your agent reads before it writes, reviews or runs tests, and we publish what happens when we try them, including where they don't help.</p>
+    </div>
+    <div class="install" id="install">
+      <h2>Start with these three</h2>
+      <ul>
+        <li><a href="https://github.com/petrkindlmann/qa-skills/blob/main/skills/playwright-automation/SKILL.md">playwright-automation</a> for browser tests</li>
+        <li><a href="https://github.com/petrkindlmann/qa-skills/blob/main/skills/api-testing/SKILL.md">api-testing</a> for endpoints and webhooks</li>
+        <li><a href="https://github.com/petrkindlmann/qa-skills/blob/main/skills/ai-qa-review/SKILL.md">ai-qa-review</a> for the tests you already have</li>
+      </ul>
+      <div class="cmd">
+        <code>npx skills add <span>petrkindlmann/qa-skills</span> <span>--skill</span> <span>playwright-automation</span> <span>api-testing</span> <span>ai-qa-review</span></code>
+        <button class="copy" type="button">Copy command</button>
       </div>
-      <div class="term-wrap fade fade-d3">
-        <div class="hero-terminal">
-          <div class="term-bar">
-            <span class="term-dot term-dot-r"></span>
-            <span class="term-dot term-dot-y"></span>
-            <span class="term-dot term-dot-g"></span>
-            <span class="term-bar-title">Terminal</span>
-          </div>
-          <div class="term-body">
-            <div class="term-line"><span class="term-prompt">$</span> npx skills add petrkindlmann/qa-skills</div>
-            <div class="term-output">
-              <div><span class="ok">&#10003;</span> Installed 50 skills from petrkindlmann/qa-skills</div>
-              <div><span class="count">10 categories</span> &middot; 130+ reference files</div>
-              <div style="margin-top:12px"><span class="term-prompt">$</span> <span style="color:#d6d3d1">claude</span></div>
-              <div style="margin-top:4px;color:#78716c">&gt; Write a Playwright test for login</div>
-              <div style="margin-top:2px;color:#78716c;font-style:italic">Using skill: playwright-automation</div>
-              <div style="margin-top:2px"><span class="ok">&#10003;</span> getByRole selectors</div>
-              <div><span class="ok">&#10003;</span> storageState fixture</div>
-              <div><span class="ok">&#10003;</span> No waitForTimeout</div>
-              <div><span class="ok">&#10003;</span> Page Object pattern<span class="term-cursor"></span></div>
-            </div>
-          </div>
-        </div>
-        <button class="term-copy" onclick="copyCmd(this)" aria-label="Copy install command">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
-        </button>
+      <h2>Or get the whole collection</h2>
+      <p>All 50, listed <a href="#skills">below</a>.</p>
+      <div class="cmd">
+        <code>npx skills add <span>petrkindlmann/qa-skills</span></code>
+        <button class="copy quiet" type="button">Copy command</button>
+      </div>
+    </div>
+    <div>
+      <div class="hero-cta">
+        <a href="https://github.com/petrkindlmann/qa-skills" class="btn">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+          View on GitHub
+        </a>
+        <a href="#example" class="btn">See a real example</a>
+      </div>
+      <p class="hero-meta">Works with Claude Code, Codex, Cursor, Gemini CLI, VS Code and Windsurf.</p>
+      <p class="hero-meta">Built by <a href="https://kindlmann.com">Petr Kindlmann</a>, who does QA automation across 6+ production sites.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── NUMBERS ─── -->
+<section class="numbers" aria-label="Usage numbers">
+  <div class="container">
+    <dl>
+      <div><dt>skill installs on <a href="https://www.skills.sh/petrkindlmann/qa-skills">skills.sh</a></dt><dd>105,000</dd></div>
+      <div><dt>unique GitHub cloners in 14 days</dt><dd>2,713</dd></div>
+      <div><dt><a href="https://github.com/petrkindlmann/qa-skills">GitHub stars</a></dt><dd>377</dd></div>
+      <div><dt><a href="https://github.com/petrkindlmann/qa-skills/forks">forks</a></dt><dd>59</dd></div>
+    </dl>
+    <p>Checked 23 December 2026. Installs are rounded and counted per skill, so one person installing all 50 adds 50.</p>
+  </div>
+</section>
+
+<!-- ─── EVIDENCE ─── -->
+<section class="section" id="evidence">
+  <div class="container">
+    <h2>What we ran, and what it showed</h2>
+    <p class="sub">Each of these is a real run you can read in full.</p>
+    <div class="cards">
+      <div class="card">
+        <h3>226 of 250 bug fixes came with a test that catches the bug</h3>
+        <p>We ran the tests from 250 merged fixes in nine open-source projects against the code before the fix. In 226 they failed before and passed after, and none passed silently. Our own checking tool did worse: it gave a useful answer for 9 of them, so we rewrote it.</p>
+        <a href="/blog/250-fix-commits/">Read about the 250 fixes</a>
+      </div>
+      <div class="card">
+        <h3>Ten green tests missed two wrong prices</h3>
+        <p>Tea cost too much, cups cost too little, and the basket still came to &euro;42. Ten tests written with an earlier version of these skills all passed. The skills now ask for expected values that don't come from the code being tested.</p>
+        <a href="https://kindlmann.com/blog/total-right-prices-wrong/">Read about the pricing bug</a>
+      </div>
+      <div class="card">
+        <h3>One lost reply made an MCP tool run twice</h3>
+        <p>The server did the write, the reply got lost and the client called again. With the official TypeScript SDK that means two writes. The obvious fix passes the test and still writes twice after a restart.</p>
+        <a href="/blog/mcp-lost-reply/">Read about the lost reply</a>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ─── PROOF STRIP ─── -->
-<section class="proof-strip">
+<!-- ─── EXAMPLE ─── -->
+<section class="section" id="example">
   <div class="container">
-    <div class="proof-grid">
-      <div class="proof-item"><strong>Clones</strong>1,100+ unique in 14 days (Oct 2026)</div>
-      <div class="proof-item"><strong>GitHub</strong>199 stars &middot; 34 forks</div>
-      <div class="proof-item"><strong>Skills</strong>50 across 10 categories</div>
-      <div class="proof-item"><strong>License</strong>Open source &middot; MIT</div>
+    <h2>The same task, with and without the skills</h2>
+    <p class="sub">We asked fresh agents to test a small shop, then broke the shop. In this version it checks a payment signature against re-serialized JSON when it should use the exact bytes it received, so a body changed after signing can get through.</p>
+    <div class="pair">
+      <div class="take">
+        <div class="take-head"><h3>Without skills</h3><span class="missed">Missed it: all 11 tests passed</span></div>
+        <pre tabindex="0" aria-label="Test code written without the skills"><code>for (const [name, header] of Object.entries({
+  missing: null,
+  'wrong secret': signature(event, 'not-the-secret'),
+  'other body': signature(paymentEvent('evt-pay-1', order.id, 1), app.paymentSecret),
+})) {
+  const response = await deliverPayment(psp, app, event, header);
+  expect(response.status(), name).toBe(401);
+  expect(await response.json(), name).toEqual({ error: 'invalid_signature' });
+}</code></pre>
+        <p class="take-foot"><a href="https://github.com/petrkindlmann/qa-skills/blob/main/tests/workflows/generated/experiment/bare-1/api-payments.spec.mjs">Full file</a></p>
+      </div>
+      <div class="take">
+        <div class="take-head"><h3>With skills</h3><span class="caught">Caught it: the marked case failed</span></div>
+        <pre tabindex="0" aria-label="Test code written with the skills"><code><mark>const tampered = body.replace('"amount":4200', '"amount":4200 ');</mark>
+expect(tampered).not.toBe(body);
+const attempts = {
+  'missing signature': [body, null],
+  'wrong secret': [body, paymentSignature(body, 'not-the-secret')],
+  'hex without sha256= prefix': [body, paymentSignature(body, app.paymentSecret).slice('sha256='.length)],
+<mark>  'whitespace added after signing': [tampered, paymentSignature(body, app.paymentSecret)],</mark>
+  'order changed after signing': [body.replace(order.id, otherOrder.id), paymentSignature(body, app.paymentSecret)],
+};
+for (const [name, [sent, signature]] of Object.entries(attempts)) {
+  const response = await deliverPayment(webhook, app, sent, { signature });
+  expect(response.status(), name).toBe(401);
+  expect(await response.json(), name).toEqual({ error: 'invalid_signature' });
+}</code></pre>
+        <p class="take-foot"><a href="https://github.com/petrkindlmann/qa-skills/blob/main/tests/workflows/generated/experiment/with-1/payments.spec.mjs">Full file</a></p>
+      </div>
     </div>
-  </div>
-</section>
-
-<!-- ─── PROBLEM ─── -->
-<section class="problem reveal">
-  <div class="container">
-    <h2>You've seen these in PR reviews</h2>
-    <p class="sub">The tests technically pass. But you know they'll break next week, and nobody will know why.</p>
-    <div class="problem-grid">
-      <div class="problem-card">
-        <div class="label">Selectors</div>
-        <p><code>div.container > ul > li:nth-child(3)</code> — breaks the moment someone touches the layout. No data-testid, no getByRole. Just fragile paths through the DOM.</p>
-      </div>
-      <div class="problem-card">
-        <div class="label">Architecture</div>
-        <p><strong>Every test logs in from scratch.</strong> No storageState, no fixtures, no page objects. Tests that take 40 seconds when they should take 4.</p>
-      </div>
-      <div class="problem-card">
-        <div class="label">Strategy</div>
-        <p><strong>Same depth everywhere.</strong> The settings page gets the same coverage as checkout. No risk assessment, no pyramid — just tests for the sake of tests.</p>
-      </div>
+    <p class="prose">This pair shows the skills at their best. We ran nine agents, three in each setup, and overall the skills didn't win. "Repo rules only" means the agent saw this repository's general <code>AGENTS.md</code> but no skill.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Bugs caught, three agents each</th><th scope="col">With skills</th><th scope="col">Repo rules only</th><th scope="col">Neither</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">The signature bug above</th><td>3 of 3</td><td>1 of 3</td><td>2 of 3</td></tr>
+          <tr><th scope="row">All nine main bugs</th><td>27 of 27</td><td>25 of 27</td><td>26 of 27</td></tr>
+          <tr><th scope="row">Ten extra bugs</th><td>15 of 30</td><td>16 of 30</td><td>18 of 30</td></tr>
+        </tbody>
+      </table>
     </div>
+    <p class="prose">The signature advice was also written while we worked on this same shop, which flatters the first row. On the extra bugs, agents using the skills stuck to the skills' topics and skipped two rules in the shop's contract, so we added a step to <code>api-testing</code> that goes through every rule. The three suites written with skills were much more alike, and they took longer to write.</p>
+    <p class="prose">It was one task on one model. The <a href="https://github.com/petrkindlmann/qa-skills/blob/main/docs/WITH-WITHOUT-2026-10-22.md">full report</a> has the method and every result.</p>
   </div>
 </section>
 
 <!-- ─── CHANGES ─── -->
-<section class="changes reveal" id="what-changes">
+<section class="section">
   <div class="container">
-    <h2>After installing, your agent starts following QA patterns you'd normally enforce in review</h2>
+    <h2>What the skills ask your agent to do</h2>
     <div class="change-list">
       <div class="change-row">
-        <div class="change-skill">playwright</div>
-        <div class="change-what">Uses getByRole instead of CSS selectors. Creates fixtures instead of beforeEach hooks. Follows your POM. Has an explicit list of 10 things it will not do — like waitForTimeout or force:true without justification.</div>
+        <a href="https://github.com/petrkindlmann/qa-skills/blob/main/skills/playwright-automation/SKILL.md">playwright-automation</a>
+        <p>Find elements by role and label before reaching for a test ID. Reuse a saved sign-in for tests that only read. Keep assertions in the test, so a failure points at the test and not at a page object.</p>
       </div>
       <div class="change-row">
-        <div class="change-skill">test-reliability</div>
-        <div class="change-what">When a test is flaky, it classifies the root cause (timing? data? environment?), quarantines it in CI, and applies the right fix — instead of just retrying three times and hoping.</div>
+        <a href="https://github.com/petrkindlmann/qa-skills/blob/main/skills/bug-reproduction/SKILL.md">bug-reproduction</a>
+        <p>Reproduce the bug, cut it down, and write the failing test before the fix. A script then runs the new tests on the old and the new code and tells you which ones really catch the bug.</p>
       </div>
       <div class="change-row">
-        <div class="change-skill">ai-test-generation</div>
-        <div class="change-what">Before writing any code, it builds a coverage matrix, identifies risks, and generates assertions separately from scenarios. You review a structured plan, not a wall of generated code.</div>
+        <a href="https://github.com/petrkindlmann/qa-skills/blob/main/skills/test-reliability/SKILL.md">test-reliability</a>
+        <p>Work out why a test is flaky before changing it, then repair or quarantine it and keep the evidence.</p>
       </div>
       <div class="change-row">
-        <div class="change-skill">ci-cd</div>
-        <div class="change-what">Gives you ready-to-use GitHub Actions workflows. Unit tests on push, E2E on PR, full suite on merge to main. Sharding, artifact storage, flaky quarantine — all configured.</div>
+        <a href="https://github.com/petrkindlmann/qa-skills/blob/main/skills/ai-test-generation/SKILL.md">ai-test-generation</a>
+        <p>Write down the assumptions and a coverage matrix first, and decide how each scenario will be checked before writing any test code. You get a plan to review before the code.</p>
       </div>
       <div class="change-row">
-        <div class="change-skill">test-strategy</div>
-        <div class="change-what">Produces an actual strategy doc your engineering manager can read. Test pyramid analysis, risk matrix, quality gates, realistic coverage targets — not a shelf document.</div>
+        <a href="https://github.com/petrkindlmann/qa-skills/blob/main/skills/ci-cd-integration/SKILL.md">ci-cd-integration</a>
+        <p>Run unit tests on every push, end-to-end tests on pull requests and the full suite on merge. There are templates for GitHub Actions and GitLab CI, with sharding and a separate job for flaky tests.</p>
       </div>
       <div class="change-row">
-        <div class="change-skill">qa-metrics</div>
-        <div class="change-what">Tracks flakiness rate, defect escape rate, and MTTR with formulas you can plug into Grafana. Includes targets by company stage — what's realistic for a 20-person startup vs. a 500-person org.</div>
+        <a href="https://github.com/petrkindlmann/qa-skills/blob/main/skills/qa-metrics/SKILL.md">qa-metrics</a>
+        <p>Track flakiness, escaped defects and time to repair, using formulas and targets that depend on the stage your company is at.</p>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ─── OTHER TOOLS ─── -->
-<section class="tools-section reveal">
+<!-- ─── SKILLS ─── -->
+<section class="section" id="skills">
   <div class="container">
-    <div class="tools-label">Other tools by Petr</div>
+    <h2>All 50 skills, and when to use each</h2>
+    <p class="sub">Every name links to the skill itself, so you can read it before you install it.</p>
+    <div class="cats">
+      <div class="cat">
+        <h3>Foundation <span>3</span></h3>
+        <ul>
+          <li><a href="https://github.com/petrkindlmann/qa-skills/blob/main/skills/qa-project-context/SKILL.md">qa-project-context</a> Run this first. It records your stack, environments and risks for the other skills.</li>
+          <li><a href="https://github.com/petrkindlmann/qa-skills/blob/main/skills/qa-start/SKILL.md">qa-start</a> No QA yet. Goes from project context to a strategy and a first test plan.</li>
+          <li><a href="https://github.com/petrkindlmann/qa-skills/blob/main/skills/qa-do/SKILL.md">qa-do</a> You can't tell which skill fits. It picks one or two.</li>
+        </ul>
+      </div>
+      <div class="cat">
+        <h3>Strategy <span>4</span></h3>
+        <ul>
+          <li><a href="https://github.com/petrkindlmann/qa-skills/blob/main/skills/test-strategy/SKILL.md">test-strategy</a> QA direction for the next few quarters.</li>
+          <li><a href="https://github.com/petrkindlmann/qa-skills/blob/main/skills/test-planning/SKILL.md">test-planning</a> What to test in one sprint or release.</li>
+          <li><a href="https://github.com/petrkindlmann/qa-skills/blob/main/skills/risk-based-testing/SKILL.md">risk-based-testing</a> What would hurt most if it broke. Run it before a strategy or a plan.</li>
+          <li><a href="https://github.com/petrkindlmann/qa-skills/blob/main/skills/exploratory-testing/SKILL.md">exploratory-testing</a> Structured manual sessions with a charter and notes.</li>
+        </ul>
+      </div>
+      <div class="cat">
+        <h3>Automation <span>8</span></h3>
+        <ul>
+          <li><a href="https://github.com/petrkindlmann/qa-skills/blob/main/skills/playwright-automation/SKILL.md">playwright-automation</a> New or existing Playwright end-to-end tests.</li>
+          <li><a href="https://github.com/petrkindlmann/qa-skills/blob/main/skills/cypress-automation/SKILL.md">cypress-automation</a> Cypress end-to-end and component tests.</li>
+          <li><a href="https://github.com/petrkindlmann/qa-skills/blob/main/skills/selector-drift-recovery/SKILL.md">selector-drift-recovery</a> A redesign broke many selectors at once.</li>
+          <li><a href="https://github.com/petrkindlmann/qa-skills/blob/main/skills/api-testing/SKILL.md">api-testing</a> REST and GraphQL endpoints, with auth, errors and schemas.</li>
+          <li><a href="https://github.com/petrkindlmann/qa-skills/blob/main/skills/unit-testing/SKILL.md">unit-testing</a> Jest, Vitest or pytest, and when to mock.</li>
+          <li><a href="https://github.com/petrkindlmann/qa-skills/blob/main/skills/mobile-testing/SKILL.md">mobile-testing</a> Native, React Native and Flutter apps.</li>
+          <li><a href="https://github.com/petrkindlmann/qa-skills/blob/main/skills/visual-testing/SKILL.md">visual-testing</a> Screenshot comparison and baseline reviews.</li>
+          <li><a href="https://github.com/petrkindlmann/qa-skills/blob/main/skills/performance-testing/SKILL.md">performance-testing</a> Load tests in k6, Web Vitals in Lighthouse CI.</li>
+        </ul>
+      </div>
+      <div class="cat">
+        <h3>Specialized <span>7</span></h3>
+        <ul>
+          <li><a href="https://github.com/petrkindlmann/qa-skills/blob/main/skills/accessibility-testing/SKILL.md">accessibility-testing</a> WCAG 2.2 AA with axe, a keyboard and a screen reader.</li>
+          <li><a href="https://github.com/petrkindlmann/qa-skills/blob/main/skills/security-testing/SKILL.md">security-testing</a> OWASP Top 10, dependency scans and auth tests.</li>
+          <li><a href="https://github.com/petrkindlmann/qa-skills/blob/main/skills/cross-browser-testing/SKILL.md">cross-browser-testing</a> Picking a browser matrix from your analytics.</li>
+          <li><a href="https://github.com/petrkindlmann/qa-skills/blob/main/skills/database-testing/SKILL.md">database-testing</a> Migrations, constraints and data integrity.</li>
+          <li><a href="https://github.com/petrkindlmann/qa-skills/blob/main/skills/email-testing/SKILL.md">email-testing</a> Signup, reset, magic-link and one-time-code emails.</li>
+          <li><a href="https://github.com/petrkindlmann/qa-skills/blob/main/skills/payment-testing/SKILL.md">payment-testing</a> Checkout, 3DS and webhooks in a payment sandbox.</li>
+          <li><a href="https://github.com/petrkindlmann/qa-skills/blob/main/skills/analytics-tracking-testing/SKILL.md">analytics-tracking-testing</a> Whether GA4 events and pixels send the right data.</li>
+        </ul>
+      </div>
+      <div class="cat">
+        <h3>AI-augmented QA <span>6</span></h3>
+        <ul>
+          <li><a href="https://github.com/petrkindlmann/qa-skills/blob/main/skills/ai-test-generation/SKILL.md">ai-test-generation</a> New tests from a spec, PRD or user story.</li>
+          <li><a href="https://github.com/petrkindlmann/qa-skills/blob/main/skills/ai-bug-triage/SKILL.md">ai-bug-triage</a> Sorting and deduplicating CI failures.</li>
+          <li><a href="https://github.com/petrkindlmann/qa-skills/blob/main/skills/test-reliability/SKILL.md">test-reliability</a> One test is flaky, or its locator broke.</li>
+          <li><a href="https://github.com/petrkindlmann/qa-skills/blob/main/skills/ai-qa-review/SKILL.md">ai-qa-review</a> Reviewing tests you already have, whoever wrote them.</li>
+          <li><a href="https://github.com/petrkindlmann/qa-skills/blob/main/skills/bug-reproduction/SKILL.md">bug-reproduction</a> From a bug report to a test that fails on the bug.</li>
+          <li><a href="https://github.com/petrkindlmann/qa-skills/blob/main/skills/agentic-browser-testing/SKILL.md">agentic-browser-testing</a> An agent explores the app toward a goal, with no script.</li>
+        </ul>
+      </div>
+      <div class="cat">
+        <h3>Infrastructure <span>5</span></h3>
+        <ul>
+          <li><a href="https://github.com/petrkindlmann/qa-skills/blob/main/skills/ci-cd-integration/SKILL.md">ci-cd-integration</a> Test pipelines in GitHub Actions or GitLab CI.</li>
+          <li><a href="https://github.com/petrkindlmann/qa-skills/blob/main/skills/test-environments/SKILL.md">test-environments</a> Docker, preview and staging setups for tests.</li>
+          <li><a href="https://github.com/petrkindlmann/qa-skills/blob/main/skills/test-data-management/SKILL.md">test-data-management</a> Factories, fixtures, seeding and anonymized data.</li>
+          <li><a href="https://github.com/petrkindlmann/qa-skills/blob/main/skills/contract-testing/SKILL.md">contract-testing</a> Consumer-driven contracts with Pact.</li>
+          <li><a href="https://github.com/petrkindlmann/qa-skills/blob/main/skills/service-virtualization/SKILL.md">service-virtualization</a> Stand-ins for outside services, with MSW or WireMock.</li>
+        </ul>
+      </div>
+      <div class="cat">
+        <h3>Metrics <span>3</span></h3>
+        <ul>
+          <li><a href="https://github.com/petrkindlmann/qa-skills/blob/main/skills/qa-metrics/SKILL.md">qa-metrics</a> Flakiness, escaped defects and repair time, with targets.</li>
+          <li><a href="https://github.com/petrkindlmann/qa-skills/blob/main/skills/qa-dashboard/SKILL.md">qa-dashboard</a> Reports in Allure, Grafana or ReportPortal.</li>
+          <li><a href="https://github.com/petrkindlmann/qa-skills/blob/main/skills/coverage-analysis/SKILL.md">coverage-analysis</a> Which coverage gaps matter, and how to stop backsliding.</li>
+        </ul>
+      </div>
+      <div class="cat">
+        <h3>Process <span>8</span></h3>
+        <ul>
+          <li><a href="https://github.com/petrkindlmann/qa-skills/blob/main/skills/shift-left-testing/SKILL.md">shift-left-testing</a> Testing earlier: TDD, pairing, a definition of done.</li>
+          <li><a href="https://github.com/petrkindlmann/qa-skills/blob/main/skills/qa-project-bootstrap/SKILL.md">qa-project-bootstrap</a> A QA engineer is joining an existing codebase.</li>
+          <li><a href="https://github.com/petrkindlmann/qa-skills/blob/main/skills/release-readiness/SKILL.md">release-readiness</a> Go or no-go, smoke tests and rollback criteria.</li>
+          <li><a href="https://github.com/petrkindlmann/qa-skills/blob/main/skills/quality-postmortem/SKILL.md">quality-postmortem</a> A bug reached production and you want to know why.</li>
+          <li><a href="https://github.com/petrkindlmann/qa-skills/blob/main/skills/compliance-testing/SKILL.md">compliance-testing</a> Cookie consent, GDPR, CCPA and EU AI Act checks.</li>
+          <li><a href="https://github.com/petrkindlmann/qa-skills/blob/main/skills/qa-report-humanizer/SKILL.md">qa-report-humanizer</a> Making a QA report read like a person wrote it.</li>
+          <li><a href="https://github.com/petrkindlmann/qa-skills/blob/main/skills/test-case-management/SKILL.md">test-case-management</a> Manual cases in TestRail, Xray, Zephyr or Qase.</li>
+          <li><a href="https://github.com/petrkindlmann/qa-skills/blob/main/skills/test-suite-curation/SKILL.md">test-suite-curation</a> Duplicate and dead tests in a large suite.</li>
+        </ul>
+      </div>
+      <div class="cat">
+        <h3>Production <span>3</span></h3>
+        <ul>
+          <li><a href="https://github.com/petrkindlmann/qa-skills/blob/main/skills/testing-in-production/SKILL.md">testing-in-production</a> Feature flags and canaries during a rollout.</li>
+          <li><a href="https://github.com/petrkindlmann/qa-skills/blob/main/skills/synthetic-monitoring/SKILL.md">synthetic-monitoring</a> Scheduled probes after release.</li>
+          <li><a href="https://github.com/petrkindlmann/qa-skills/blob/main/skills/observability-driven-testing/SKILL.md">observability-driven-testing</a> Turning production errors and traces into new tests.</li>
+        </ul>
+      </div>
+      <div class="cat">
+        <h3>Knowledge <span>3</span></h3>
+        <ul>
+          <li><a href="https://github.com/petrkindlmann/qa-skills/blob/main/skills/ai-system-testing/SKILL.md">ai-system-testing</a> Testing the AI features in your own product.</li>
+          <li><a href="https://github.com/petrkindlmann/qa-skills/blob/main/skills/chaos-engineering/SKILL.md">chaos-engineering</a> Fault injection and game days.</li>
+          <li><a href="https://github.com/petrkindlmann/qa-skills/blob/main/skills/test-migration/SKILL.md">test-migration</a> Moving a suite, for example Selenium to Playwright.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── WHY ─── -->
+<section class="section small">
+  <div class="container">
+    <h2>Where the skills come from</h2>
+    <p class="prose">They started as notes on problems that kept coming back in QA reviews: brittle selectors, copied setup code, weak assertions and tests in the wrong places. We then ran them against a small shop, a TodoMVC app and a real Mailpit inbox, with 28 bugs planted on purpose.</p>
+    <p class="prose">The reports say what was tried and what wasn't: <a href="https://github.com/petrkindlmann/qa-skills/blob/main/docs/STRESS-TEST-2026-10-20.md">stress test</a>, <a href="https://github.com/petrkindlmann/qa-skills/blob/main/docs/REAL-WORKFLOWS-2026-10-21.md">first workflows</a>, <a href="https://github.com/petrkindlmann/qa-skills/blob/main/docs/WORKFLOW-CAMPAIGN3-2026-10-21.md">ten more skills</a>, <a href="https://github.com/petrkindlmann/qa-skills/blob/main/docs/QA-ORCHESTRATION-2026-10-21.md">an agent finding and fixing a shipping bug</a> and <a href="https://github.com/petrkindlmann/qa-skills/blob/main/docs/REAL-PROJECT-RUNS-2026-11-16.md">real projects</a>. The full repository also has a <a href="https://github.com/petrkindlmann/qa-skills/blob/main/docs/QA-RUNNER.md">local QA runner</a>, which picks skills for a goal, runs the checks and saves a report.</p>
+  </div>
+</section>
+
+<!-- ─── OTHER TOOLS ─── -->
+<section class="section small">
+  <div class="container">
+    <h2>Other tools by Petr</h2>
     <div class="tools-grid">
       <div class="tool-card">
         <a href="https://breakit.dev">breakit</a>
@@ -325,72 +485,30 @@ footer{border-top:1px solid #e7e5e4;padding:40px 0 48px;text-align:center}
     </div>
   </div>
 </section>
+</main>
 
-<!-- ─── CATEGORIES ─── -->
-<section class="categories reveal" id="categories">
-  <div class="container">
-    <h2>50 skills across 10 categories</h2>
-    <p class="sub">Coverage across the full QA lifecycle — from strategy through automation to production monitoring.</p>
-    <div class="cat-grid">
-      <div class="cat-cell"><div class="cat-name">Foundation</div><div class="cat-count">3 skills</div><div class="cat-skills">qa-project-context, qa-start, qa-do</div></div>
-      <div class="cat-cell"><div class="cat-name">Strategy</div><div class="cat-count">4 skills</div><div class="cat-skills">test-strategy, test-planning, risk-based-testing, exploratory-testing</div></div>
-      <div class="cat-cell"><div class="cat-name">Automation</div><div class="cat-count">8 skills</div><div class="cat-skills">playwright-automation, cypress-automation, selector-drift-recovery, api-testing, unit-testing, mobile-testing, visual-testing, performance-testing</div></div>
-      <div class="cat-cell"><div class="cat-name">Specialized</div><div class="cat-count">7 skills</div><div class="cat-skills">accessibility-testing, security-testing, cross-browser-testing, database-testing, email-testing, payment-testing, analytics-tracking-testing</div></div>
-      <div class="cat-cell"><div class="cat-name">AI-Augmented QA</div><div class="cat-count">6 skills</div><div class="cat-skills">ai-test-generation, ai-bug-triage, test-reliability, ai-qa-review, bug-reproduction, agentic-browser-testing</div></div>
-      <div class="cat-cell"><div class="cat-name">Infrastructure</div><div class="cat-count">5 skills</div><div class="cat-skills">ci-cd-integration, test-environments, test-data-management, contract-testing, service-virtualization</div></div>
-      <div class="cat-cell"><div class="cat-name">Metrics</div><div class="cat-count">3 skills</div><div class="cat-skills">qa-metrics, qa-dashboard, coverage-analysis</div></div>
-      <div class="cat-cell"><div class="cat-name">Process</div><div class="cat-count">8 skills</div><div class="cat-skills">shift-left-testing, qa-project-bootstrap, release-readiness, quality-postmortem, compliance-testing, qa-report-humanizer, test-case-management, test-suite-curation</div></div>
-      <div class="cat-cell"><div class="cat-name">Production</div><div class="cat-count">3 skills</div><div class="cat-skills">testing-in-production, synthetic-monitoring, observability-driven-testing</div></div>
-      <div class="cat-cell"><div class="cat-name">Knowledge</div><div class="cat-count">3 skills</div><div class="cat-skills">ai-system-testing, chaos-engineering, test-migration</div></div>
-    </div>
-  </div>
-</section>
-
-<!-- ─── WHY ─── -->
-<section class="why-section reveal">
-  <div class="container">
-    <h2>Built from real QA review work</h2>
-    <p class="why-text">Based on repeated Playwright and QA review problems: brittle selectors, boilerplate setup, weak assertions, and poor risk-based coverage.</p>
-    <p class="why-text">Checked against running software, not just review notes. Every push loads the helpers straight from the Markdown code fences and runs them, then drives a pinned TodoMVC, a local SQLite shop and a real Mailpit inbox through Playwright, with deliberately broken variants the suites have to catch. The <a href="https://github.com/petrkindlmann/qa-skills/blob/main/docs/STRESS-TEST-2026-10-20.md">stress-test report</a> and the <a href="https://github.com/petrkindlmann/qa-skills/blob/main/docs/REAL-WORKFLOWS-2026-10-21.md">workflow report</a> say what was exercised and what was not. The full checkout also ships a <a href="https://github.com/petrkindlmann/qa-skills/blob/main/docs/QA-RUNNER.md">local QA runner</a> that routes a goal to the right skills, runs bounded checks and leaves an evidence report; the <a href="https://github.com/petrkindlmann/qa-skills/blob/main/docs/QA-ORCHESTRATION-2026-10-21.md">orchestration report</a> records an agent finding and repairing a shipping bug under it. The <a href="https://github.com/petrkindlmann/qa-skills/blob/main/docs/WORKFLOW-CAMPAIGN3-2026-10-21.md">campaign-3 report</a> runs ten more skills against the same applications, and the <a href="https://github.com/petrkindlmann/qa-skills/blob/main/docs/WITH-WITHOUT-2026-10-22.md">with-and-without report</a> measures what four skills change in a blind agent's suite, including where they did not help.</p>
-  </div>
-</section>
-
-<!-- ─── FOOTER ─── -->
 <footer>
   <div class="container">
-    <p class="footer-author">Built by <a href="https://kindlmann.com">Petr Kindlmann</a></p>
-    <p class="footer-links">
-      <a href="https://github.com/petrkindlmann/qa-skills">GitHub</a>
-      <span>&middot;</span>
-      <a href="/blog/">Blog</a>
-      <span>&middot;</span>
-      <a href="https://github.com/petrkindlmann/qa-skills/blob/main/LICENSE">MIT License</a>
-      <span>&middot;</span>
-      <a href="https://breakit.dev">breakit</a>
-      <span>&middot;</span>
-      <a href="https://complicer.com">Complicer</a>
-      <span>&middot;</span>
-      <a href="https://kindlm.com">KindLM</a>
-      <span>&middot;</span>
-      <a href="https://n8calls.com">N8Calls</a>
-    </p>
+    <p>Built by <a href="https://kindlmann.com">Petr Kindlmann</a></p>
+    <p><a href="https://github.com/petrkindlmann/qa-skills">GitHub</a> <a href="/blog/">Blog</a> <a href="https://github.com/petrkindlmann/qa-skills/blob/main/LICENSE">MIT License</a></p>
   </div>
 </footer>
 
 <script>
-function copyCmd(btn){
-  navigator.clipboard.writeText('npx skills add petrkindlmann/qa-skills').then(()=>{
-    btn.classList.add('copied');
-    btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
-    setTimeout(()=>{
-      btn.classList.remove('copied');
-      btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>';
-    },2000);
+document.querySelectorAll('.copy').forEach(btn => {
+  const label = btn.textContent;
+  const code = btn.parentElement.querySelector('code');
+  btn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(code.textContent);
+      btn.textContent = 'Copied';
+    } catch {
+      getSelection().selectAllChildren(code);
+      btn.textContent = 'Selected. Press Ctrl+C or Cmd+C';
+    }
+    setTimeout(() => { btn.textContent = label; }, 2500);
   });
-}
-// Scroll reveal
-const obs=new IntersectionObserver((entries)=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');obs.unobserve(e.target)}})},{threshold:.08});
-document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+});
 </script>
 </body>
 </html>

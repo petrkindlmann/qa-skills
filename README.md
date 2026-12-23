@@ -6,8 +6,11 @@ Gemini CLI, VS Code, and other agents that support the Agent Skills Standard.
 **Website:** [qa-skills.com](https://qa-skills.com)
 
 ```bash
+# the whole collection
 npx skills add petrkindlmann/qa-skills
 ```
+
+To install only a few, see [Quick start](#quick-start).
 
 50 skills covering:
 - Playwright and Cypress automation
@@ -21,8 +24,11 @@ npx skills add petrkindlmann/qa-skills
 - Manual test-case management and regression-suite curation
 - Chaos engineering, observability, and QA dashboards
 
-Based on patterns from QA automation work across 6+ production sites.
+Based on patterns from QA automation work across 6+ production sites. The skills have been
+installed about 105,000 times on [skills.sh](https://www.skills.sh/petrkindlmann/qa-skills)
+(counted per skill, checked 23 December 2026).
 
+[![GitHub stars](https://img.shields.io/github/stars/petrkindlmann/qa-skills)](https://github.com/petrkindlmann/qa-skills)
 [![Skills](https://img.shields.io/badge/Skills-50-blue.svg)](#full-skills-table)
 [![Website](https://img.shields.io/badge/Website-qa--skills.com-6366f1.svg)](https://qa-skills.com)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -35,8 +41,11 @@ Based on patterns from QA automation work across 6+ production sites.
 
 ### Option 1: Install specific skills (recommended)
 
+These three are a good start: browser tests, API tests, and a review of the tests you
+already have. Put any names from the [skills table](#full-skills-table) after `--skill`.
+
 ```bash
-npx skills add petrkindlmann/qa-skills playwright-automation test-strategy
+npx skills add petrkindlmann/qa-skills --skill playwright-automation api-testing ai-qa-review
 ```
 
 ### Option 2: Clone the full repo
