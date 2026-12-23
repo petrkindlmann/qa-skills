@@ -1,6 +1,6 @@
 # Versions
 
-## Unreleased
+## v3.7.0 (2026-12-24)
 
 ### Does this advisory affect us?
 
@@ -30,6 +30,13 @@
   were each caught. `references/agent-config.md` has each tool's approval rules.
 - It was tried on the 1,000 most-starred GitHub repositories: 58 have an entry that starts a local
   command, and no file was unreadable (`docs/evidence/agent-config-survey-2026-12-24/`).
+
+### Site and README
+
+- The landing page is rewritten with dated numbers and a real before and after. The install
+  command there and in the README selects skills with `--skill`; the old one with the names
+  as plain arguments installed all 50.
+- The blog has two new posts, on the advisory delay and on agent config.
 
 ## v3.6.1 (2026-11-16)
 
