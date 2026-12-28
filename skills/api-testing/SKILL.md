@@ -144,8 +144,9 @@ Choose observations that distinguish the promised effect from a plausible broken
   drops the service's reply after the commit, lets the application's own client retry, and
   counts the effects by an independent read. Run it with a restart where the project can
   restart the service. The same reference shows it for an MCP `tools/call`, where a
-  retried call runs the tool again unless the server remembers the key. Report `one_effect` as one write surviving one lost reply, never as
-  exactly-once delivery; `inconclusive` means nothing was lost and is not a pass.
+  retried call runs the tool again unless the server remembers the key. Report `one_effect`
+  as one write surviving one lost reply, never as exactly-once delivery. The proxy may
+  lose a reply without seeing a replay or a confirmation. `inconclusive` is never a pass.
 
 Keep a healthy control and a deliberately broken control for each critical assertion when
 evaluating test quality. Report a missed control as a coverage gap, not a product failure.

@@ -132,6 +132,76 @@ test('a client that retries by itself is observed through the proxy', async t =>
   assert.match(cannotRestart.reason, /retried on its own/);
 });
 
+test('a fallback value is not evidence of a retry, even with other requests', async t => {
+  const service = await orderService(t);
+  for (const when of ['none', 'before', 'after']) {
+    const place = client({ key: () => when });
+    let writes = 0;
+    const outcome = await retryAfterLostReply({
+      target: service.url, countEffects: count(service),
+      drop: exchange => exchange.method === 'POST' && ++writes === (when === 'before' ? 2 : 1),
+      send: async base => {
+        if (when === 'before') await place(base);
+        try { return await place(base); } catch {
+          if (when === 'after') await (await fetch(`${base}/orders`)).json();
+          return { status: 'unknown' };
+        }
+      },
+    });
+    assert.equal(outcome.verdict, 'inconclusive', when);
+    assert.equal(outcome.effects, 1);
+    assert.equal(outcome.clientRetried, false);
+  }
+});
+
+test('a read after the drop can explicitly check the saved order without another write', async t => {
+  const service = await orderService(t);
+  const outcome = await retryAfterLostReply({
+    target: service.url, countEffects: count(service),
+    send: async base => client()(base).catch(async () => (await (await fetch(`${base}/orders`)).json())[0]),
+    isConfirmation: next => next.method === 'GET' && next.path === '/orders',
+  });
+  assert.equal(outcome.verdict, 'one_effect');
+  assert.equal(outcome.clientRetried, false);
+  assert.equal(outcome.recovery, 'check');
+  assert.equal(outcome.result.id, JSON.parse(outcome.lost.body).id);
+});
+
+test('the invoice confirmation matches the original route and amounts', () => {
+  const { isConfirmation } = loadFunctions('skills/api-testing/references/lost-reply-retry.md',
+    'const isConfirmation = ', ['isConfirmation']);
+  const requestBody = JSON.stringify({ id: 'november', cents: [50, 75, 125] });
+  const lost = { method: 'POST', path: '/invoices', requestBody, status: 202, body: '{"statusUrl":"/invoices/november"}' };
+  const check = { method: 'POST', path: '/invoices/requests/confirm', requestBody };
+  assert.equal(isConfirmation(check, lost), true);
+  assert.equal(isConfirmation({ ...check, requestBody: '{"id":"november","cents":[1]}' }, lost), false);
+  assert.equal(isConfirmation({ ...check, method: 'GET' }, lost), false);
+  assert.equal(isConfirmation(lost, lost), false);
+  assert.equal(isConfirmation(check, { ...lost, path: '/orders' }), false);
+});
+
+test('a rejected automatic replay is reported without sending a third write', async t => {
+  const service = await orderService(t, { replay: 'conflict' });
+  let attempts = 0;
+  const send = client({ key: () => { attempts++; return 'order'; }, retries: 1 });
+  const outcome = await retryAfterLostReply({ target: service.url, send, countEffects: count(service) });
+  assert.equal(attempts, 2);
+  assert.equal(outcome.clientRetried, true);
+  assert.equal(outcome.retryError.status, 409);
+  assert.equal(outcome.verdict, 'one_effect');
+});
+
+test('calling send a second time is not proof it sent anything', async t => {
+  const service = await orderService(t);
+  let calls = 0;
+  const outcome = await retryAfterLostReply({
+    target: service.url, countEffects: count(service),
+    send: async base => ++calls === 1 ? client()(base) : { status: 'unknown' },
+  });
+  assert.equal(calls, 2);
+  assert.equal(outcome.verdict, 'inconclusive');
+});
+
 test('one effect with a retry the caller cannot use is visible in the outcome', async t => {
   const service = await orderService(t, { replay: 'conflict' });
   const outcome = await retryAfterLostReply({ target: service.url, send: client(), countEffects: count(service) });
