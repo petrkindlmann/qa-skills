@@ -1,5 +1,10 @@
 # Versions
 
+## Unreleased
+
+- `api-testing` now checks for a replay or a read-only confirmation after a lost reply.
+  The helper preserves a rejected client retry instead of sending the write again.
+
 ## v3.7.0 (2026-12-24)
 
 ### Does this advisory affect us?
